@@ -861,12 +861,18 @@ const artdesk=(()=>{
  function imageData(img){
   // Canvas only contains decoded pixels. It drops the prompt, metadata and original file name.
   const c=document.createElement('canvas');
-  let q=Math.min(1,2160/Math.max(img.naturalWidth,img.naturalHeight));
-  c.width=Math.round(q*img.naturalWidth);c.height=Math.round(q*img.naturalHeight);
+  // Match poster_store.check_jpeg's pixel limit as well as the preview's long edge.
+  // Round down so a near-square image cannot cross the limit through rounding.
+  const w=img.naturalWidth,h=img.naturalHeight;
+  const q=Math.min(1,2160/Math.max(w,h),Math.sqrt(4500000/(w*h)));
+  c.width=Math.floor(q*w);c.height=Math.floor(q*h);
+  if(Math.min(c.width,c.height)<128)throw Error('主图短边不足 128 像素，请换用更清晰的常规比例图片');
   const x=c.getContext('2d');x.fillStyle='#fffefa';x.fillRect(0,0,c.width,c.height);
   x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);
   for(const quality of [.95,.88,.78]){
-   const encoded=c.toDataURL('image/jpeg',quality).split(',')[1];
+   const jpeg=c.toDataURL('image/jpeg',quality);
+   if(!jpeg.startsWith('data:image/jpeg;base64,'))throw Error('当前浏览器未能导出 JPEG，请换用新版 Edge 或 Chrome');
+   const encoded=jpeg.split(',')[1];
    if(encoded&&encoded.length<=4000000)return encoded
   }
   throw Error('主图过大，未保存，请换一幅')

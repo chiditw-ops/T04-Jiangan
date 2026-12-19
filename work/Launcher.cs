@@ -12,7 +12,7 @@ using System.Text;
 [assembly:AssemblyTitle("江岸手记 · T04")]
 [assembly:AssemblyDescription("文创设计、街区导览、活动报名和作品自查")]
 [assembly:AssemblyProduct("江岸手记")]
-[assembly:AssemblyVersion("3.1.0.0")]
+[assembly:AssemblyVersion("3.1.1.0")]
 
 class Workbench {
     const string Title="江岸手记 · T04 3.1";
