@@ -14,10 +14,16 @@ async function recoverRegistration(r){
   if(saved&&saved.saved)Object.assign(r,saved,{restored:new Date().toISOString(),dirty:false,auth:false});
  }catch{toast('无法读取历史登记，请检查工作台。')}
 }
+// Older snapshots could carry a pending flag computed just before the successful save.
+// Only remove that exact flag for registered records. Keep all rights and review warnings.
+function registeredSnapshot(record){
+ if(!record||record['登记状态']!=='已登记'||typeof record['自查待办']!=='string')return record;
+ return {...record,'自查待办':record['自查待办'].split(' / ').filter(item=>item!=='来源未登记').join(' / ')};
+}
 async function saveRegistration(r){
  const i=items.indexOf(r);
  if(i<0||!r.hash)return toast('未取得原图指纹。');
- const record={...records()[i],'登记状态':'已登记','更新时间UTC':new Date().toISOString()};
+ const record=registeredSnapshot({...records()[i],'登记状态':'已登记','更新时间UTC':new Date().toISOString()});
  delete record['原图隐式字段'];delete record['副本隐式字段'];
  $('form').inert=true;
  r.saving=true;
@@ -47,7 +53,7 @@ async function exportRegistry(format){
       const data=await registryDB({action:'export',after,snapshot});
       if(!Array.isArray(data.records)||!Number.isInteger(data.total)||data.total<0||
          (snapshot&&data.snapshot!==snapshot)||(data.after&&data.after<=after))throw Error('登记库发生变化，请重新导出。');
-      rows.push(...data.records);
+      rows.push(...data.records.map(registeredSnapshot));
       total=data.total;snapshot=data.snapshot;after=data.after;
       status.textContent='已读取 '+rows.length+' / '+total+' 条登记';
    }while(after);
