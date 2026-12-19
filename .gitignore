@@ -1,0 +1,15 @@
+*.exe
+*.bundle
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.db*
+*.log
+.env*
+*.pem
+*.key
+work/bundle.zip
+work/manifest
+work/trial-*/
+outputs/
+原画/

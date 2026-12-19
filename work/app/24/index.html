@@ -1,0 +1,33 @@
+<!doctype html>
+<html data-view="events" data-tint="#fffefa" lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#143f38">
+<link rel="icon" href="data:,">
+<title>岸上手帖 · 文化活动策划和报名助手</title>
+<link rel="stylesheet" href="app.css">
+<script src="../appearance.js"></script><link rel="stylesheet" href="../appearance.css">
+</head>
+<body>
+<header><div class="container head">
+  <a href="../index.html" id="back" title="返回 T04 合集">← &nbsp;T04</a>
+  <div class="brand"><i></i>岸上手帖 <small>江岸文化活动</small></div>
+  <div class="right row"><span id="status"></span><button type="button" id="modeSwitch" aria-label="切换至深色模式"><svg aria-hidden="true" viewBox="0 0 24 24"><path class="moon" d="M21 13A9.2 9.2 0 0 1 11 3a9.1 9.1 0 1 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg><span>深色</span></button><button id="guide" class="small" data-do="guide">使用指南</button></div>
+</div></header>
+<main class="container">
+  <section id="overview"></section>
+  <nav id="tabs" aria-label="工作区"></nav>
+  <section id="view"></section>
+  <aside id="alerts" role="alert" hidden></aside>
+</main>
+<footer class="container">墨以文化 &nbsp; / &nbsp; 文化活动策划和报名助手 &nbsp; · &nbsp; 发布前请核对场地与时间</footer>
+<dialog id="modal"><div id="inside"></div></dialog>
+<div role="status" id="toast" hidden></div>
+<script src="qr.js"></script>
+<script src="../art-client.js"></script>
+<script src="poster.js"></script>
+<script src="plan.js"></script>
+<script src="app.js"></script>
+</body></html>

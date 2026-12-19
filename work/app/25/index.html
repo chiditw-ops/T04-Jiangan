@@ -1,0 +1,78 @@
+<!doctype html>
+<html data-view="ledger" data-tint="#fffefa" lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#112925">
+<title>墨鉴 · AIGC 作品标识和版权自查工具</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+<script src="../appearance.js"></script><link rel="stylesheet" href="../appearance.css">
+</head>
+<body>
+<header>
+  <a href="../index.html" class="back" title="返回 T04 工作台" aria-label="返回 T04 工作台" data-icon="back"></a>
+  <div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><rect x="3" y="3" width="34" height="34" rx="9"/><path d="M11 18V11H29V18M10 24l7 6 13-14"/></svg>墨鉴<span>25</span></div>
+  <nav><button class="on" id="workspace" data-icon="scan">图片自查</button><button id="register" data-icon="ledger">来源台账</button></nav>
+  <button type="button" id="modeSwitch" aria-label="切换至深色模式"><svg aria-hidden="true" viewBox="0 0 24 24"><path class="moon" d="M21 13A9.2 9.2 0 0 1 11 3a9.1 9.1 0 1 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg><span>深色</span></button><button class="quiet" id="help" data-icon="info" aria-label="使用说明"><span>使用说明</span></button>
+  <button class="primary" id="csv" data-icon="download">导出登记表</button>
+</header>
+<main id="work">
+<aside>
+  <div class="railhead"><span class="eyebrow">WORKLIST</span><div class="row"><h2>作品队列 <span id="count"></span></h2><button id="clear">清空</button></div>
+  <input id="files" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+  <button id="upload" data-icon="add">导入图片</button><button id="dirTop" class="outline" data-icon="stack">导入文件夹</button>
+  <div id="tip" class="light"></div>
+  <select id="filter" aria-label="筛选作品"><option value="all">全部作品</option><option value="found">发现显式标识</option><option value="absent">未见显式标识</option><option value="review">待人工确认</option><option value="todo">来源待登记</option><option value="urgent">尚有风险</option><option value="meta">已有隐式标识</option><option value="duplicate">相同原图</option></select>
+  </div>
+  <div id="queue"></div>
+  <div class="railfoot">
+    
+    <input type="file" webkitdirectory multiple id="directory" hidden><button id="folder" class="outline" data-icon="stack">导入文件夹</button>
+  </div>
+</aside>
+<section class="view">
+  <div class="titlebar"><div><span class="eyebrow">ORIGINAL VIEW</span><h2 id="filename">预览原图</h2></div><div class="row"><button data-icon="back" aria-label="上一张" id="prev"></button><span id="pos"></span><button id="next" data-icon="next" aria-label="下一张"></button></div></div>
+  <div class="stage" id="stage">
+    <div id="empty"><b>把图片拖到这里</b>PNG、JPEG 或 WebP<br>也可粘贴剪贴板中的图片</div>
+    <div class="viewport" id="viewport"><img alt="当前原图" id="original" hidden></div>
+  </div>
+  <div class="toolbar">
+    <span id="info"></span><button id="backdrop" title="切换预览背景，检查透明区域">底色</button>
+    <div class="row"><button id="zoomout" data-icon="minus" aria-label="缩小"></button><button id="fit" title="适应窗口">适应</button><button id="zoomin" data-icon="add" aria-label="放大"></button>
+    <button id="expand" data-icon="expand" aria-label="切换大图模式"></button></div>
+  </div>
+  <div class="batch"><div class="row"><b>批量检查</b><span id="total"></span></div><div class="meter"><div id="line"></div></div><div id="stats"></div></div>
+</section>
+<section class="inspect">
+  <div class="brief"><div class="eyebrow">INSPECTOR</div><div class="row"><h2>标识与版权自查</h2><span id="mode"></span></div></div>
+  <div class="tabs"><button data-tab="0" class="on">显式检测</button><button data-tab="1">隐式标识</button><button data-tab="2">来源登记</button></div>
+  <div id="body"></div>
+</section>
+</main>
+<main id="ledger" hidden>
+<div class="row"><div><div class="eyebrow">SOURCE REGISTER</div><h1>素材来源台账</h1></div><button class="outline" data-icon="download" id="json">导出 JSON</button></div>
+<div class="ledgerbar">
+<input id="search" type="search" placeholder="搜索文件、作者、指纹或凭证" aria-label="搜索台账">
+<select id="ledgerScope" aria-label="筛选台账"><option value="all">全部记录</option><option value="urgent">尚有风险</option><option value="todo">来源待登记</option><option value="commercial">拟商用</option><option value="duplicate">相同原图</option><option value="ok">已完成自查</option></select>
+<button class="outline" id="restore">按原图恢复 JSON</button><input id="restoreFile" type="file" accept=".json,application/json" hidden>
+<button class="outline" id="extract">导出筛选结果</button>
+</div><p id="summary" role="status"></p><div id="restoreNote" role="status" hidden></div>
+<div style="overflow:auto"><table><thead><tr><th>作品 / SHA-256 前缀</th><th>显式检查</th><th>原始隐式标识</th><th>来源与作者</th><th>授权范围</th><th>自查事项</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<h2>本机登记库 · 最近 500 条</h2><div style="overflow:auto"><table><thead><tr><th>作品 / 指纹</th><th>提供方</th><th>凭证</th><th>授权范围</th><th>登记时间</th><th></th></tr></thead><tbody id="historyRows"></tbody></table></div><p>右上角导出全量 CSV 或 JSON，筛选结果单独导出 CSV。先导入图片再恢复 JSON，按 SHA-256 匹配，保存的登记存入主机，原图不入库。台账含凭证及作者信息，请妥善保管。文件指纹不能证明权属。</p>
+</main>
+<dialog id="guide">
+<div class="row"><h2>墨鉴 · 使用说明</h2><button data-icon="close" id="dismiss" aria-label="关闭"></button></div>
+<h3>01　检查原图</h3><p>可直接导入整个图片文件夹。可多选、拖放或粘贴，单次队列最多 50 张，每张不超过 24 MB、3200 万像素。</p>
+<p>本机服务对图像副本做文字识别。只在自有、可信的本机服务打开，勿传敏感原图。识别命中与否都应检查边角与文字大小，特别留意弱对比、竖排及图形徽标。用 ← → 切图，放大后按住拖动。点大图或按 Esc 退出大图。</p>
+<h3>02　检查隐式标识</h3><p>检查 PNG 文本块、JPEG APP 段和 WebP 的常见 EXIF / XMP 字段。只有获得授权且明确为 AI 生成的作品才可添加标识。填写真实提供方代码和唯一内容编号，生成新副本后自动从文件读回。已发现标识、签名等受保护文件只供查看。不检测所有数字水印，不验证签名。</p>
+<h3>03　登记与交接</h3><p>逐件填写作者、使用权、授权凭证、拟用途等。来源台账可查看待补项，导出 CSV 或 JSON。保存登记时会写入本机数据库，重新导入相同原图可恢复。恢复时只接受本工具的 JSON。先重新导入图片，再按原图哈希恢复登记和人工判断。不会从台账复制图像、隐式字段或写入权限。清空队列不会改动源文件。</p>
+<h3>判读依据</h3>
+<p><a target="_blank" rel="noopener" href="https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm">《人工智能生成合成内容标识办法》</a>第 4、5、10 条　·　<a target="_blank" rel="noopener" href="https://www.tc260.org.cn/zgwabwtzggfile/1742009439794081593/1742009439794081593.pdf">GB 45438—2025</a> 第 5.2 节及附录 E。图片应在边或角清晰呈现 AI 或人工智能及生成或合成字样，字高至少为最短边的 5%。英文提示或孤立的 AI 图标需要单独核对。</p>
+<p>本工具检查标识线索与登记完整度，无法据此鉴别图像真伪、确认授权或提供合规认证。不得恶意删除、篡改、伪造、隐匿他人标识。</p>
+</dialog>
+<div role="status" id="toast" hidden></div>
+<script src="metadata.js"></script><script src="app.js"></script><script src="registry.js"></script>
+<script src="panel.js"></script><script src="ledger.js"></script></body></html>

@@ -1,0 +1,328 @@
+<!doctype html>
+<html data-view="home" data-tint="#fffefa" lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf8f1">
+<title>江岸手记 · 墨以文化工作台</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#193f36;--mute:#566c61;--paper:#faf8f1;--red:#af422c;--line:#d8dbcc;--serif:'Songti SC',STSong,SimSun,'Noto Serif SC',serif;font:15px/1.6 'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;color:var(--ink);background:var(--paper)}
+body{width:min(1160px,91%);margin:auto;padding-bottom:env(safe-area-inset-bottom)}
+a,button,select{font:inherit;color:inherit;cursor:pointer}
+button{border:0;padding:0;background:none}a{text-decoration:none}
+:focus-visible{outline:3px solid #db7e34;outline-offset:3px}
+button:disabled{opacity:.6;cursor:wait}
+svg{display:block;flex:none}
+button svg,.action svg,.lineicon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+header,header>div,.row,.status,.top,.action,footer,button,.button,.actions,.heading{display:flex;align-items:center}
+header,.row,.top,.action,footer,.heading{justify-content:space-between}
+header{height:clamp(70px,10vh,92px)}
+header>div{gap:12px}
+header strong{font:700 26px var(--serif);letter-spacing:3px}
+header span.label{color:var(--mute);font-size:13px;border-left:1px solid #bdc2b2;padding-left:16px;margin-left:5px;letter-spacing:1px}
+.mark{width:39px;height:39px}
+button,.button{min-height:40px;justify-content:center;gap:8px;border-radius:8px;font-size:14px}
+.border,.primary,.danger{border:1px solid #abb9ab;padding:8px 15px}
+.border:hover{border-color:var(--ink);background:#f0f1e8}
+.primary,#share.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.primary:hover,#share.on:hover{background:#276350}
+.danger{color:#fff;background:var(--red);border-color:var(--red)}
+.hero{position:relative;display:flex;align-items:center;isolation:isolate;overflow:hidden;background:#f7eedc;border-radius:14px;height:clamp(188px,min(25vw,33vh),302px)}
+.hero img{position:absolute;right:0;bottom:0;width:min(70%,max(530px,88vh));z-index:-1}
+.copy{padding-left:5%}
+.over{font:700 12px Georgia,serif;letter-spacing:2.5px;color:var(--red)}
+.over::before{content:'';display:inline-block;vertical-align:middle;height:2px;width:25px;margin-right:10px;background:currentColor}
+h1{margin:16px 0 0;letter-spacing:.04em;font:700 clamp(40px,min(4.5vw,7.5vh),62px)/1.15 var(--serif)}
+h1 span{color:var(--red)}
+.row{margin:clamp(17px,3.5vh,30px) 0 15px;gap:8px}
+h2{margin:0;font-size:21px;letter-spacing:1px}
+.status{gap:8px;font-size:13px;color:var(--mute)}
+.dot{width:8px;height:8px;border-radius:50%;background:#b58230}
+.ready .dot{background:#348559}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:12px;background:#fffefa;padding:clamp(16px,1.7vw,24px);display:flex;flex-direction:column;transition:transform .18s,border-color .18s,box-shadow .18s}
+.card:hover,.card:focus-visible{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 8px 19px #273f2e11}
+.card:active{transform:none;box-shadow:none}
+.top{margin-bottom:clamp(12px,2.5vh,20px);font:italic 21px Georgia,serif;color:var(--accent)}
+.top svg{color:#fff8df;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;background:var(--accent);width:46px;height:46px;padding:9px;border-radius:10px}
+h3{margin:0;font-size:clamp(18px,1.6vw,21px)}
+.card p{margin:6px 0 16px;flex:1;line-height:1.65;font-size:14px;color:var(--mute)}
+.action{border-top:1px solid #e4e7dc;color:var(--accent);font-size:14px;font-weight:600;padding-top:12px}
+.action svg{transition:transform .18s}
+.card:hover .action svg{transform:translateX(3px)}
+footer{margin:20px 0;gap:8px 20px;color:var(--mute);font-size:13px;flex-wrap:wrap}
+footer button{font-size:13px}footer button:hover,.close:hover{color:var(--red)}
+#art{display:flex;align-items:center;gap:8px}
+dialog{border:1px solid var(--line);color:var(--ink);background:var(--paper);border-radius:15px;width:min(456px,92vw);padding:22px 26px 26px;max-height:90dvh}
+dialog::backdrop{background:#16362d80;backdrop-filter:blur(4px)}
+body:has(dialog[open]){overflow:hidden}
+.heading{border-bottom:1px solid var(--line);padding-bottom:10px}
+.close{font-size:26px;width:40px;margin-right:-8px}
+dialog p{margin:15px 0;color:var(--mute)}
+dialog b{font-weight:600}
+select{display:block;background:#fffefa;border:1px solid #a5afa7;border-radius:8px;padding:9px;width:100%;margin:6px 0 15px}
+.actions{gap:10px;flex-wrap:wrap;margin-top:18px}
+.actions>*{flex:auto}
+.full{width:100%;margin-top:14px}
+.error{color:#a13a25}
+#message:empty{display:none}
+[hidden]{display:none!important}
+#done{max-width:450px;margin:27vh auto;text-align:center}
+#done svg{margin:0 auto 18px}
+#aiOpen{padding:6px 11px;gap:7px}
+#aiOpen i{width:7px;height:7px;border-radius:50%;background:#bf8133}
+#aiOpen.configured i{background:#317651}
+#aiOpen:hover{background:#efeee4}
+#aiPanel input{width:100%;font:inherit;color:inherit;background:#fffefa;padding:9px;border-radius:8px;border:1px solid #a5afa7;margin:6px 0}
+#aiPanel p,#aiPanel small{font-size:13px;line-height:1.7}
+#aiState{background:#e8eee5;padding:10px 12px;border-radius:6px;overflow-wrap:anywhere}
+#aiResult{margin-bottom:0}
+#aiPanel .actions>*{min-height:44px}
+#aiResult:empty{display:none}
+#aiReset{min-height:34px;font-size:13px;color:var(--red);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:670px){#headTools{gap:3px}#aiOpen{font-size:12px;padding:5px 6px}#headTools #share{font-size:12px;padding:6px 8px}#headTools #share svg{width:16px}}
+@media(max-width:365px){#headTools #share svg,header .mark{display:none}}
+@media(max-width:920px){
+ nav{grid-template-columns:1fr 1fr;gap:12px}
+ .hero{height:clamp(164px,23vw,210px)}.hero img{width:65%}
+ .top{margin-bottom:9px}.top svg{width:39px;height:39px;padding:7px}
+ .card p{margin:4px 0 11px}
+ .action{padding-top:9px}.row{margin:18px 0 12px}
+}
+@media(max-width:670px){
+ body{width:92%}header{height:65px}header>div{gap:8px}header strong{font-size:21px;letter-spacing:1px}.mark{width:31px;height:31px}header span.label{display:none}
+ #share{font-size:13px;padding:7px 11px;gap:6px}
+ .hero{height:clamp(130px,33vw,176px)}.hero img{width:75%;right:-8%}
+ .over{font-size:9px;letter-spacing:1px}.over::before{width:13px;margin-right:6px}
+ h1{font-size:clamp(25px,6.7vw,36px);margin-top:10px;letter-spacing:0}
+ h2{font-size:18px}.status{font-size:12px;gap:6px}
+ .row{margin:16px 0 10px}
+ nav{gap:10px}.card{padding:13px}
+ .card p{font-size:13px;line-height:1.55}
+ h3{font-size:16px}.top{font-size:18px}.top svg{width:34px;height:34px}
+ .action{font-size:13px}
+ footer{margin:12px 0;font-size:12px}
+ dialog{padding:16px 19px 21px}
+}
+@media(max-width:373px){
+ .card{padding:10px}.card p{font-size:12px}h3{font-size:15px}
+ .status{font-size:11px}.hero{height:111px}.over{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script src="appearance.js"></script><link rel="stylesheet" href="appearance.css">
+</head>
+<body>
+<header>
+ <div>
+  <svg class="mark" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="9" fill="#b8472d"/><g stroke="#fff4da" stroke-width="2.6" fill="none"><path d="M8 27V19A14 14 0 0 1 36 19V27M14 25V19A8 8 0 0 1 30 19V25M22 14V25M6 30Q10 26 17 30T29 30T38 30M6 36Q10 32 17 36T29 36T38 36"/></g></svg>
+  <strong>江岸手记</strong><span class="label">墨以文化　/　T04</span>
+ </div>
+ <div id="headTools"><button type="button" id="modeSwitch" aria-label="切换至深色模式"><svg aria-hidden="true" viewBox="0 0 24 24"><path class="moon" d="M21 13A9.2 9.2 0 0 1 11 3a9.1 9.1 0 1 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg><span>深色</span></button><button id="aiOpen" aria-haspopup="dialog"><i aria-hidden="true"></i>AI 设置</button>
+ <button id="share" class="border" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3H8M16 3H21V8M21 16V21H16M8 21H3V16M3 12H21M8 7V9M12 7V9M16 7V9M8 15V17M12 15V17M16 15V17"/></svg><span id="networkLabel">手机扫码</span></button></div>
+</header>
+<main>
+ <section class="hero">
+  <div class="copy"><div class="over">JIANG’AN　/　WUHAN</div><h1>一条老街，<br>四种创作<span>。</span></h1></div>
+  <img src="river.svg" alt="江岸街景插画">
+ </section>
+ <div class="row"><h2>工作台</h2><div id="state" class="status" role="status"><i class="dot"></i><span id="mode">正在连接本机服务</span></div></div>
+ <nav aria-label="业务工具">
+  <a class="card" style="--accent:#ae432b" href="/22/">
+   <div class="top"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 2H38V38H2Z M20 2V38 M2 20H38"/><path d="M20 2Q2 2 2 20Q20 2 20 20Q20 2 38 2Q38 20 20 20Q38 20 38 38Q20 38 20 20Q20 38 2 38Q2 20 20 20Z" fill="currentColor" stroke="none"/></svg>22</div>
+   <h3>文创图案设计</h3><p>输入建筑名，生成三幅原画和九款印刷稿。</p>
+   <div class="action">开始设计<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H21M14 5L21 12L14 19"/></svg></div>
+  </a>
+  <a class="card" style="--accent:#236152" href="/23/">
+   <div class="top"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 30V20A15 15 0 0 1 35 20V30M10 22Q3 20 3 28T10 35ZM30 22Q37 20 37 28T30 35ZM15 22V30M20 16V34M25 20V30"/></svg>23</div>
+   <h3>老街双语导览</h3><p>用中英文提问，听双语讲解，查阅 AI 找到的史料与出处。</p>
+   <div class="action">听老街故事<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H21M14 5L21 12L14 19"/></svg></div>
+  </a>
+  <a class="card" style="--accent:#8a541d" href="/24/">
+   <div class="top"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="7" width="32" height="29" rx="3"/><path d="M4 16H36M12 3V11M28 3V11M13 25L18 30L28 21"/></svg>24</div>
+   <h3>活动策划与报名</h3><p>用 AI 编排活动流程和招募文案，制作海报并管理报名签到。</p>
+   <div class="action">管理活动<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H21M14 5L21 12L14 19"/></svg></div>
+  </a>
+  <a class="card" style="--accent:#344f6b" href="/25/">
+   <div class="top"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 13V4H12M28 4H37V13M3 27V36H12M28 36H37V27"/><circle cx="18" cy="18" r="10"/><path d="M25 25L32 32"/></svg>25</div>
+   <h3>AI 作品标识自查</h3><p>批量拖入图片，检查生成标识并登记来源。</p>
+   <div class="action">检查作品<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H21M14 5L21 12L14 19"/></svg></div>
+  </a>
+ </nav>
+</main>
+<footer>
+ <div id="art"><svg class="lineicon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4Q11 13 20 14Q11 15 10 23Q9 15 1 14Q9 13 10 4ZM19 1V8M15.5 4.5H22.5"/></svg><span id="artState" role="status">正在读取绘图设置</span></div>
+ <button id="stop" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2V11M6 5A9 9 0 1 0 18 5"/></svg>关闭工作台</button>
+</footer>
+<dialog id="modal" aria-labelledby="title">
+ <div class="heading"><h2 id="title">手机扫码</h2><button class="close" aria-label="关闭弹窗">×</button></div>
+ <div id="network" hidden>
+  <div id="off" hidden>
+   <p>开启后，同一网络的手机可以扫码听导览、报名活动。管理功能只在这台电脑上开放。</p>
+   <label id="choose">选择与手机同网的电脑地址<select id="address"></select></label>
+   <p id="notice"></p>
+   <button id="enable" class="primary full">确认网络可信，开启扫码</button>
+  </div>
+  <div id="on" hidden>
+   <p><b>手机扫码已开启</b><br>请让手机与电脑连接同一网络。<br>电脑地址　<span id="active"></span></p>
+   <div class="actions"><a class="button primary" href="/23/signs.html">游客站牌</a><a class="button border" href="/24/">报名管理</a></div>
+   <p>请先保存再刷新已打开的页面，更新二维码。使用期间请保持工作台运行。</p>
+   <button id="disable" class="border full">关闭手机扫码</button>
+  </div>
+ </div>
+ <div id="closing" hidden>
+  <p>关闭后，所有页面将停止服务，手机也无法继续扫码。请先保存活动，下载要保留的原画和登记表。</p>
+  <div class="actions"><button class="border" id="cancel">返回</button><button class="danger" id="confirmStop">确认关闭</button></div>
+ </div>
+ <p role="status" id="message"></p>
+ <button id="retry" class="border full" hidden>重新检测</button>
+</dialog>
+<dialog id="aiPanel" aria-labelledby="aiTitle">
+ <div class="heading"><h2 id="aiTitle">AI 设置</h2><button id="aiClose" aria-label="关闭设置" class="close">×</button></div>
+ <p id="aiState">正在读取设置…</p>
+ <form id="aiForm">
+  <label for="aiModel">文字模型 · 史料查询与活动策划</label><select id="aiModel"></select>
+  <label for="aiKey">比赛密钥 · 与 AI 绘图共用</label>
+  <input id="aiKey" type="password" spellcheck="false" autocomplete="off" maxlength="320" placeholder="留空沿用当前密钥">
+  <small>新填的密钥只在本次运行中使用。提问和活动设定会发送给比赛模型，请勿填写私人信息。报名与签到名单保留在本机。</small>
+  <button type="button" id="aiReset">恢复电脑原有密钥</button>
+  <div class="actions"><button class="border" type="submit">应用设置</button><button class="primary" type="button" id="aiTest">应用并测试</button></div>
+ </form>
+ <p role="status" id="aiResult"></p>
+</dialog>
+<script>
+const $=id=>document.getElementById(id), modal=$('modal');
+let stopped=false,working=false,serial=0;
+async function api(path,body){
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),path==='ai/test'?38000:10000);
+ try{
+  const opts={signal:ctrl.signal,cache:'no-store'};
+  if(body!==undefined)Object.assign(opts,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  let res,data;
+  try{res=await fetch('/api/'+path,opts);data=await res.json()}catch{throw Error(ctrl.signal.aborted?'请求超时，请稍后再试。':'无法连接本机服务，请重新双击桌面图标。')}
+  if(res.status===403)throw Error('管理会话已失效，请重新双击桌面图标。');
+  if(!res.ok||!data.ok)throw Error(data.error||'操作未完成，请重试。');
+  return data;
+ }finally{clearTimeout(timer)}
+}
+function badge(active){
+ $('share').classList.toggle('on',active);
+ $('networkLabel').textContent=active?'手机扫码已开启':'手机扫码';
+}
+async function refresh(){
+ if(stopped)return;
+ const id=++serial;
+ try{
+  const s=await api('status');
+  if(id!==serial)return;
+  if(s.app!=='moyi-t04')throw Error();
+  $('mode').textContent='主机工作台'+(s.lan?' · 同网扫码':' · 仅本机');
+  $('state').classList.add('ready');badge(!!s.lan);
+ }catch{
+  if(id!==serial)return;
+  $('mode').textContent='请重新双击桌面图标';
+  $('state').classList.remove('ready');badge(false);
+  $('artState').textContent='未连接工作台';return;
+ }
+ try{
+  const art=await api('art/status',{});
+  if(id!==serial)return;
+  $('aiOpen').classList.toggle('configured',art.ready);
+  $('artState').textContent=art.ready?'已配置比赛密钥　·　文字查询与策划按模型用量计，文创出图 3 张，活动海报 1 张':'点击「AI 设置」配置比赛密钥，启用史料查询、活动策划与绘图';
+  $('artState').title=art.ready?art.model||'':'';
+ }catch{if(id===serial)$('artState').textContent='暂时无法读取绘图设置'}
+}
+function message(text,error=false){$('message').classList.toggle('error',error);$('message').textContent=text}
+function openModal(closing){
+ if(working)return;
+ $('title').textContent=closing?'关闭工作台':'手机扫码';
+ $('network').hidden=true;$('closing').hidden=!closing;$('retry').hidden=true;message('');
+ modal.showModal();
+}
+function busy(on){
+ working=on;
+ for(const el of modal.querySelectorAll('button,select'))el.disabled=on;
+}
+function showNetwork(data,changed){
+ const active=data.active||'',addresses=data.addresses||[];
+ $('network').hidden=false;$('off').hidden=!!active;$('on').hidden=!active;
+ $('active').textContent=active;badge(!!active);
+ $('address').replaceChildren(...addresses.map(ip=>new Option(ip,ip)));
+ $('choose').hidden=addresses.length<2;
+ $('enable').hidden=!addresses.length;
+ $('retry').hidden=!!active||!!addresses.length;
+ $('notice').textContent=addresses.length>1?'请勿使用公共 Wi-Fi。':addresses.length?'本机地址　'+addresses[0]+'。请勿使用公共 Wi-Fi。':'未检测到可用地址，请连接可信的局域网后重试。';
+ message(changed&&!active?'扫码已关闭，请保存后刷新已打开的页面。':'');
+}
+async function network(body){
+ if(working)return;
+ busy(true);$('network').hidden=true;$('retry').hidden=true;
+ message(body?'正在更新扫码设置…':'正在查看网络…');
+ try{showNetwork(await api('network',body),!!body)}
+ catch(e){message(e.message,true);$('retry').hidden=false}
+ finally{busy(false);refresh()}
+}
+$('share').onclick=()=>{if(!working){openModal(false);network()}};
+$('enable').onclick=()=>{if($('address').value)network({address:$('address').value})};
+$('disable').onclick=()=>network({address:''});
+$('retry').onclick=()=>network();
+$('stop').onclick=()=>openModal(true);
+$('cancel').onclick=modal.querySelector('.close').onclick=()=>modal.close();
+modal.oncancel=e=>{if(working)e.preventDefault()};
+$('confirmStop').onclick=async()=>{
+ if(working)return;
+ busy(true);message('正在关闭工作台…');
+ try{
+  await api('stop',{});
+  stopped=true;++serial;modal.close();
+  const done=document.createElement('main');done.id='done';done.setAttribute('role','status');
+  done.append(document.querySelector('.mark'));
+  done.insertAdjacentHTML('beforeend','<h2>工作台已关闭</h2><p>可以关闭此页面。下次使用时，重新双击桌面图标即可。</p>');
+  document.body.replaceChildren(done);document.title='江岸手记 · 工作台已关闭';
+ }catch(e){busy(false);message(e.message,true)}
+};
+window.addEventListener('pageshow',refresh);
+const panel=$('aiPanel');
+let updating=false;
+function resultAI(t,bad=false){$('aiResult').textContent=t;$('aiResult').classList.toggle('error',bad)}
+function readAI(x){
+ $('aiModel').replaceChildren(...x.models.map(s=>new Option(s,s)));
+ $('aiModel').value=x.model;
+ $('aiState').textContent=x.ready?'密钥已配置 · '+x.source:'未配置密钥，可先使用本地史料和基础活动方案。';
+ $('aiKey').value='';$('aiReset').hidden=x.source!=='本次服务内存';
+ $('aiOpen').classList.toggle('configured',x.ready)
+}
+async function setupAI(action){
+ if(updating||stopped)return;
+ updating=true;
+ const fields=Array.from(panel.querySelectorAll('button,input,select'));
+ fields.forEach(el=>el.disabled=true);resultAI('');
+ try{
+  if(action==='open'){
+   if(!panel.open)panel.showModal();
+   readAI(await api('ai/status',{}));
+  }else{
+   const data=await api('ai/config',{model:$('aiModel').value,key:$('aiKey').value.trim(),reset:action==='reset'});
+   readAI(data);refresh();
+   if(action==='test'&&data.ready){
+    resultAI('正在请求文字模型…');
+    const x=await api('ai/test',{});
+    resultAI('连接成功 · '+x.model+(x.usage?.total_tokens?' · 本次 '+x.usage.total_tokens+' tokens':''));
+   }else resultAI(data.ready?'设置已应用。':'请填写比赛密钥以启用 AI。',!data.ready);
+  }
+ }catch(e){resultAI(e.message,true)}
+ finally{updating=false;fields.forEach(el=>el.disabled=false)}
+}
+$('aiOpen').onclick=()=>setupAI('open');
+$('aiClose').onclick=()=>panel.close();
+$('aiForm').onsubmit=e=>{e.preventDefault();setupAI('save')};
+$('aiTest').onclick=()=>setupAI('test');
+$('aiReset').onclick=()=>setupAI('reset');
+panel.oncancel=e=>{if(updating)e.preventDefault()};
+panel.onclose=()=>{$('aiKey').value='';if(location.hash==='#ai')history.replaceState({},'',location.pathname)};
+if(location.hash==='#ai')setupAI('open');
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!working&&!modal.open)refresh()});
+</script>
+</body>
+</html>

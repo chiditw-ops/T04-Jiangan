@@ -1,0 +1,84 @@
+<!doctype html>
+<html data-view="signs" data-tint="#193e37" lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>街角有声 · 游客导览站牌</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;background:#f5f2e9;color:#193e37}a{color:inherit;text-underline-offset:4px}button,input,select{color:inherit;font:inherit;min-height:44px;padding:8px 14px;border:1px solid #bdcabe;border-radius:9px;background:#fff}button{cursor:pointer;font-weight:600}button:disabled{opacity:.44;cursor:default}button:not(:disabled):hover{box-shadow:0 1px 6px #0003;transform:translateY(-1px)}button.primary{background:#1c5044;color:#fff;border:0}header{background:#193e37;color:#fef4d9;padding:21px max(4vw,(100% - 1080px)/2);display:flex;align-items:center;gap:20px}header a{text-decoration:none}header b{font:700 21px Georgia,STSong,serif}header small{margin-left:auto;letter-spacing:2px;color:#e3c293}main{width:min(1080px,92vw);margin:24px auto}h1,h2,h3,p{margin:0}h1{font:700 30px Georgia,STSong,serif;margin-bottom:12px}form{padding:20px 24px;background:#fffef9;border-radius:16px;border:1px solid #dddaca}label{font-weight:600}p{color:#586e65;margin:8px 0;font-size:14px}.buttons{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:11px}input{flex:1;min-width:220px}#info{color:#a04a26;overflow-wrap:anywhere}#info.good{color:#1c664e}.top{margin:20px 0}#status{margin-right:auto;font-weight:600}#results{display:grid;grid-template-columns:1fr 1fr;gap:20px}article{min-width:0}section{background:#fffefb;padding:22px;border:1px solid #b9bcaa;display:grid;grid-template-columns:minmax(0,1fr) 32%;gap:20px 7px;align-items:center;height:100%;border-radius:7px}.cap,.foot{display:flex;align-items:center;gap:10px;grid-column:1/-1;border-bottom:1px solid #9bb3a6;padding-bottom:12px}.cap b{font:italic 700 36px/1 Georgia;color:#a54226}.cap span{font:700 18px STSong,serif;letter-spacing:2px}.cap em{margin-left:auto;text-align:right;font:600 10px/1.3 "Segoe UI";letter-spacing:1px;color:#9a462d}.title h2{font:700 25px/1.35 STSong,SimSun,serif;letter-spacing:1px}.title h3{font:17px/1.28 Georgia;color:#a6452b;margin:7px 0 12px}.title small{color:#50665d;font-size:12px}.foot{align-items:flex-start;flex-direction:column;gap:0;border:0;padding:12px 0 0;border-top:1px solid #9bb3a6}.foot strong{font-size:15px}.foot small{font-size:12px}.foot code{font:11px/1.5 Consolas,monospace;word-break:break-all;margin-top:9px;color:#617167}.matrix svg{display:block;width:100%;aspect-ratio:1}article{display:flex;flex-direction:column}.links{display:flex;align-items:center;justify-content:space-between;margin-top:7px;font-size:13px}.links button{min-height:32px;padding:4px 13px}@media(max-width:820px){#results{grid-template-columns:1fr}header small{display:none}form{padding:16px}section{padding:14px}.title h2{font-size:21px}.title h3{font-size:15px}input{width:100%;flex-basis:100%}.cap em{font-size:9px}.cap span{font-size:15px}#status{width:100%}}
+@page{size:A4 portrait;margin:10mm}
+@media print{header,form,.top,.links,h1,.screen{display:none!important}html,body{width:190mm;background:white;margin:0;padding:0}main{width:190mm;margin:0}#results{display:block}article{break-inside:avoid;page-break-inside:avoid;display:block;width:190mm;height:132mm}article:nth-child(even){margin-top:6mm;break-after:page}article:last-child{break-after:auto}section{width:190mm;height:132mm;grid-template-columns:auto 50mm;border-radius:0;border:.25mm solid #666;padding:8mm 9mm;gap:3mm 5mm;align-content:space-between}.cap{padding-bottom:3mm}.cap b{font-size:32pt}.cap span{font-size:17pt}.cap em{font-size:10pt}.title h2{font-size:23pt}.title h3{font-size:16pt}.title small{font-size:11pt}.foot strong{font-size:14pt}.foot small{font-size:10pt}.foot code{font-size:9pt;line-height:1.2}.matrix svg{width:50mm;height:50mm}#results:empty:after{content:'尚未生成站牌，请先填写实际导览地址。'}}
+</style><script src="../appearance.js"></script><link rel="stylesheet" href="../appearance.css">
+</head>
+<body>
+<header><a href="../index.html">← 工作台</a><b>街角有声</b><small>JIANG’AN　/　SIGNAGE</small><button type="button" id="modeSwitch" aria-label="切换至深色模式"><svg aria-hidden="true" viewBox="0 0 24 24"><path class="moon" d="M21 13A9.2 9.2 0 0 1 11 3a9.1 9.1 0 1 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg><span>深色</span></button></header>
+<main><h1>游客导览站牌</h1>
+<form id="make">
+<label for="root">导览页面所在目录</label>
+<div class="buttons"><input type="url" id="root" required placeholder="填入已部署的 HTTPS 目录，末尾含 /23/" autocomplete="off" maxlength="150"><button type="submit" class="primary">生成 10 个站牌</button><button type="button" id="lan">读取本机局域网地址</button></div>
+<p id="info" role="status">请先部署导览目录，或在可信 Wi-Fi 下在工作台首页开启「手机扫码」。地址留白时不会生成二维码。</p>
+<p>自有域名需事先部署完整导览目录。本页离线编码，不向第三方传输地址，也不会验证网址能否访问。临时局域网站牌只适用于同一网络，电脑需保持服务开启。正式印刷前请用游客手机逐张试扫。</p>
+</form>
+<div class="buttons top"><span id="status">待设置地址</span><select id="pick" aria-label="选择站牌" disabled><option value="">全部站牌</option></select><button id="print" class="primary" disabled>打印站牌 / 存为 PDF</button></div>
+<p class="screen">A4 纵向，每页两张。按实际尺寸打印，关闭页眉页脚。沿边框裁切，保留二维码四周白边。</p>
+<div id="results"></div></main>
+<script src="guide.js"></script><script src="../24/qr.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&location.protocol==='http:';
+let lanBase='',cards=[];
+const message=(s,ok=false)=>{$('info').textContent=s;$('info').classList.toggle('good',ok)};
+const invalidate=()=>{cards=[];$('results').replaceChildren();$('pick').disabled=$('print').disabled=true;$('status').textContent='待设置地址'};
+const number=n=>String(n+1).padStart(2,'0');
+sites.slice(0,10).forEach((s,i)=>$('pick').append(new Option(number(i)+'　'+s.name[0],number(i))));
+function linkRoot(value){
+ const u=new URL(value);
+ if(u.search||u.hash||u.username||u.password||!u.hostname||/\\/.test(value))throw Error('请填写不带账号、参数和片段的导览目录。');
+ if(u.href===lanBase&&lanBase)return u;
+ if(u.protocol!=='https:'||!u.hostname.includes('.')||/(^|\.)(localhost|local|example|invalid|test|example\.com|example\.org|example\.net)\.?$/i.test(u.hostname)||/^(127|0|10|192\.168|169\.254|172\.(1[6-9]|2\d|3[01]))\./.test(u.hostname))throw Error('请填写实际对外部署的 HTTPS 网址，局域网请使用读取按钮。');
+ if(/\.html?$/i.test(u.pathname))throw Error('只需填写目录，请去掉 index.html。');
+ if(!u.pathname.endsWith('/'))u.pathname+='/';
+ if(u.href.length>155)throw Error('网址过长，请缩短部署目录再生成。');
+ return u;
+}
+function matrix(url){
+ const qr=new QRCode(0,0);qr.addData(url);qr.make();
+ const n=qr.getModuleCount(),side=n+8;
+ let d='';
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(qr.isDark(y,x))d+='M'+(x+4)+' '+(y+4)+'h1v1h-1z';
+ return '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 '+side+' '+side+'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="white"/><path d="'+d+'" fill="#000"/></svg>';
+}
+function build(u){
+ const batch=sites.slice(0,10).map((s,i)=>{
+  const id=number(i),url=new URL('index.html?site='+id,u).href;
+  return {s,id,url,svg:matrix(url)};
+ });
+ cards=batch;$('pick').disabled=$('print').disabled=false;$('pick').value='';render();
+ message(u.href===lanBase?'已按本次局域网地址编码。换网络或 IP 后请重新生成。':'已按填写的域名编码，请打开链接并在另一部手机核验。',true);
+}
+function render(){
+ const rows=cards.filter(c=>!$('pick').value||c.id===$('pick').value);
+ $('status').textContent=rows.length+' 张站牌　·　'+Math.ceil(rows.length/2)+' 页 A4';
+ $('results').replaceChildren(...rows.map(({s,id,url,svg})=>{
+  const el=document.createElement('article');
+  el.innerHTML='<section><div class="cap"><b>'+id+'</b><span>街角有声</span><em>JIANG’AN<br>AUDIO GUIDE</em></div><div class="title"><h2>'+s.name[0]+'</h2><h3>'+s.name[1]+'</h3><small>'+s.tag[0]+'　/　'+s.tag[1]+'</small></div><div class="matrix">'+svg+'</div><div class="foot"><strong>扫码听讲解　·　中英文问答</strong><small>Scan for audio and bilingual Q&amp;A　/　AI 合成语音</small><code></code></div></section><div class="links"><a target="_blank" rel="noopener noreferrer">打开站点 '+id+' ↗</a><button>保存二维码 SVG</button></div>';
+  el.querySelector('code').textContent=url;el.querySelector('a').href=url;
+  el.querySelector('button').onclick=()=>{const link=document.createElement('a');link.download=id+'-'+s.name[0]+'.svg';link.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),20000)};
+  return el;
+ }));
+}
+$('pick').onchange=render;$('print').onclick=()=>{if(cards.length)window.print()};
+$('root').oninput=()=>{invalidate();message('地址已修改，请重新生成并确认。')};
+$('make').onsubmit=e=>{e.preventDefault();invalidate();try{build(linkRoot($('root').value.trim()))}catch(err){message(err instanceof TypeError?'网址无效，请填写导览所在目录。':err.message)}};
+async function detect(auto=false){
+ if(!local){if(!auto)message('请在电脑上开启「手机扫码」后，从本机工作台进入此页。');return}
+ const prev=$('root').value;
+ try{
+ const res=await fetch('/api/status',{cache:'no-store'}),st=await res.json();
+ if(!st.ok||st.app!=='moyi-t04'||!st.lan||!/^http:\/\/(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)[\d.]+:\d+$/.test(st.base))throw Error();
+ if(auto&&($('root').value!==prev||prev))return;
+ lanBase=new URL('/23/',st.base).href;$('root').value=lanBase;build(linkRoot(lanBase))
+ }catch{if(!auto||!$('root').value)message('未检测到局域网服务。请在工作台首页开启「手机扫码」后重试，或填写已部署的 HTTPS 目录。')}
+}
+detect(true);
+</script>
+</body></html>

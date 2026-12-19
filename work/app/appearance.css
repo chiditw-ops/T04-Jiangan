@@ -1,0 +1,245 @@
+/* Jiang'an appearance control. Screen-only palettes keep physical output intact. */
+button#modeSwitch {
+  display:inline-flex; justify-content:center; align-items:center; gap:7px;
+  flex:0 0 auto; width:auto; min-width:40px; height:40px; min-height:40px;
+  padding:0 11px; margin:0; font:500 14px/1.25 'Segoe UI','Microsoft YaHei',sans-serif;
+  background:transparent; color:inherit; border:1px solid #748d8359;
+  border-radius:9px; cursor:pointer; white-space:nowrap; letter-spacing:0;
+}
+#modeSwitch svg {
+  display:block; margin:0; width:18px; height:18px; flex:none;
+  stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; fill:none;
+}
+#modeSwitch .sun, [data-mode=dark] #modeSwitch .moon { display:none }
+[data-mode=dark] #modeSwitch .sun { display:inline }
+button#modeSwitch:hover { background:#91aa9a29; border-color:currentColor }
+button#modeSwitch:focus-visible { outline:3px solid #d98949; outline-offset:2px }
+button#modeSwitch:active { transform:scale(.96) }
+[data-view=login] #modeSwitch { float:right; margin:-9px -8px 6px 0 }
+[data-view=login] h1 { clear:both }
+[data-view=ledger] #modeSwitch { margin-left:auto; color:#eefbf4 }
+[data-view=ledger] .quiet { margin-left:0 }
+[data-view=signs] #modeSwitch { margin-left:auto }
+:is([data-view=ledger],[data-view=signs],[data-view=archive]) #modeSwitch { border-color:#ffffff4f }
+@media(max-width:1000px){
+  button#modeSwitch { padding:0 8px }
+  #modeSwitch span { display:none }
+}
+@media(max-width:730px) {
+  [data-view=ledger] .brand span { display:none }
+  [data-view=ledger] #help { padding-inline:5px }
+}
+@media(max-width:480px){
+  [data-view=home] #headTools { gap:4px }
+  [data-view=home] #headTools #share svg { display:none }
+  [data-view=home] #networkLabel { max-width:66px; line-height:1.25 }
+  [data-view=guide] header { gap:7px }
+  [data-view=guide] #library { white-space:nowrap }
+  [data-view=events] .head:has(#guide:not([hidden])) #status { display:none }
+  [data-view=events] .head .row { flex-wrap:nowrap }
+  [data-view=events] .brand { white-space:nowrap }
+  [data-view=signs] header { gap:12px }
+}
+@media(max-width:390px) {
+  [data-view=guide] .brand svg { display:none }
+  [data-view=guide] header { gap:5px }
+  [data-view=guide] #lang { padding-inline:7px }
+  [data-view=ledger] #csv svg { display:none }
+  [data-view=ledger] #csv { white-space:nowrap }
+  [data-view=events] .head { gap:7px }
+  [data-view=events] #back { padding-right:6px }
+  [data-view=events] #guide { white-space:nowrap }
+}
+@media(max-width:355px) {
+  [data-view=home] header .mark, [data-view=events] .brand i, [data-view=studio] .nav .logo { display:none }
+  [data-view=guide] .brand { font-size:16px }
+  [data-view=guide][lang=en] .brand { font-size:14px }
+  [data-view=guide] #lang, [data-view=guide] #library { font-size:12px }
+  [data-view=ledger] .brand svg { display:none }
+  [data-view=archive] .toolbar { gap:4px }
+  [data-view=archive] .toolbar button { padding-inline:5px }
+}
+@media print { button#modeSwitch { display:none!important } }
+@media screen {
+  html[data-mode=dark] {
+    color-scheme:dark;
+    --night:#101d1b;
+    --panel:#192b28;
+    --raised:#233a35;
+    --well:#11231f;
+    --rule:#36504a;
+    --field:#54726a;
+    --text:#f0f5eb;
+    --soft:#b6cbc2;
+    --jade:#8fe1c1;
+    --forest:#246752;
+    --hover:#29745c;
+    --clay:#ff9c77;
+    --clay-bg:#af3d23;
+    --gold:#f4c893;
+    --signal:#ffab91;
+    --light-warning:#47332a;
+    --chip:#25473b;
+    --edge:var(--rule); --line:var(--rule); --paper:var(--panel);
+    --ink:var(--text); --muted:var(--soft); --mute:var(--soft);
+    --red:var(--clay); --accent:var(--clay); --orange:var(--clay);
+    --sand:var(--night); --low:var(--soft);
+    --bg:var(--night); --fg:var(--text); --green:var(--jade); --tint:var(--chip);
+    background:var(--night); color:var(--text);
+  }
+  html[data-mode=dark] body {
+    background:var(--night); color:var(--text);
+    --ink:var(--text); --line:var(--rule); --paper:var(--panel);
+    --red:var(--clay); --gray:var(--soft);
+  }
+  [data-mode=dark] ::selection { background:#91d6b9; color:#101d1b }
+  [data-mode=dark] ::placeholder { color:#a6bdb4; opacity:1 }
+  [data-mode=dark] :is(input,textarea,select,option) { color:var(--text); background-color:var(--well); border-color:var(--field) }
+  [data-mode=dark] :is(input,textarea,select):focus-visible { outline-color:var(--jade) }
+  [data-mode=dark] dialog { background:var(--panel); color:var(--text); box-shadow:0 16px 75px #0009 }
+  [data-mode=dark] dialog::backdrop { background:#020e0bbd }
+  [data-mode=dark] button#modeSwitch { color:#ffe3ad; border-color:var(--field) }
+  [data-mode=dark] button#modeSwitch:hover { background:#3e382b; border-color:var(--gold) }
+  [data-mode=dark] #heritageOptions { color:var(--text)!important; background:var(--panel)!important; border-color:var(--field)!important }
+  [data-mode=dark] #heritageOptions :is(input,select) { background:var(--well)!important; color:var(--text)!important; border-color:var(--field)!important }
+  [data-mode=dark] #heritageOptions :is([data-reset],[data-exit]) { color:var(--jade)!important }
+  [data-mode=dark] #heritageOptions form>div:first-of-type { color:var(--gold)!important }
+  [data-mode=dark] #heritageOptions button[type=submit] { background:var(--forest)!important }
+}
+
+/* View palettes */
+@media screen {
+  /* home */
+  [data-mode=dark][data-view=home] header span.label, [data-mode=dark][data-view=home] .border { border-color:var(--field) }
+  [data-mode=dark][data-view=home] #aiOpen:hover, [data-mode=dark][data-view=home] .border:hover { background:var(--raised) }
+  [data-mode=dark][data-view=home] .primary, [data-mode=dark][data-view=home] #share.on { background:var(--forest); border-color:var(--forest) }
+  [data-mode=dark][data-view=home] .primary:hover, [data-mode=dark][data-view=home] #share.on:hover { background:var(--hover) }
+  [data-mode=dark][data-view=home] .danger { background:var(--clay-bg); border-color:var(--clay-bg) }
+  [data-mode=dark][data-view=home] .hero { background:#223e38 }
+  [data-mode=dark][data-view=home] .hero img { opacity:.88 }
+  [data-mode=dark][data-view=home] .copy { text-shadow:0 2px 3px #0f221c88 }
+  [data-mode=dark][data-view=home] .card { background:var(--panel) }
+  [data-mode=dark][data-view=home] .top, [data-mode=dark][data-view=home] .action { color:var(--tile); border-color:var(--rule) }
+  [data-mode=dark][data-view=home] .card:nth-child(1) { --tile:#ffa382 }
+  [data-mode=dark][data-view=home] .card:nth-child(2) { --tile:var(--jade) }
+  [data-mode=dark][data-view=home] .card:nth-child(3) { --tile:#f0c088 }
+  [data-mode=dark][data-view=home] .card:nth-child(4) { --tile:#a9cbea }
+  [data-mode=dark][data-view=home] .card:hover, [data-mode=dark][data-view=home] .card:focus-visible { border-color:var(--tile) }
+  [data-mode=dark][data-view=home] .ready .dot, [data-mode=dark][data-view=home] #aiOpen.configured i { background:#78d6a7 }
+  [data-mode=dark][data-view=home] #aiPanel input, [data-mode=dark][data-view=home] select { background:var(--well); border-color:var(--field) }
+  [data-mode=dark][data-view=home] #aiState { background:var(--raised) }
+  [data-mode=dark][data-view=home] .error { color:var(--signal) }
+  /* login */
+  [data-mode=dark][data-view=login] main { background:var(--panel); border-color:var(--rule) }
+  [data-mode=dark][data-view=login] b { color:var(--clay) }
+  [data-mode=dark][data-view=login] #message { color:var(--soft) }
+  /* studio */
+  [data-mode=dark][data-view=studio] header, [data-mode=dark][data-view=studio] .card, [data-mode=dark][data-view=studio] .qgrid section { background:var(--panel); border-color:var(--rule) }
+  [data-mode=dark][data-view=studio] .primary, [data-mode=dark][data-view=studio] .switch .active, [data-mode=dark][data-view=studio] .zoomTags button.active, [data-mode=dark][data-view=studio] #products button.active { background:var(--forest); color:white }
+  [data-mode=dark][data-view=studio] .primary:hover, [data-mode=dark][data-view=studio] #products button.active:hover { background:var(--hover) }
+  [data-mode=dark][data-view=studio] .orange { background:var(--clay-bg); color:white }
+  [data-mode=dark][data-view=studio] .orange:hover { background:#be452a }
+  [data-mode=dark][data-view=studio] .eyebrow, [data-mode=dark][data-view=studio] #details, [data-mode=dark][data-view=studio] .guide, [data-mode=dark][data-view=studio] .qa-head span { color:var(--soft) }
+  [data-mode=dark][data-view=studio] #config { color:var(--jade) }
+  [data-mode=dark][data-view=studio] #refHint { color:var(--gold) }
+  [data-mode=dark][data-view=studio] form, [data-mode=dark][data-view=studio] #theme, [data-mode=dark][data-view=studio] #details textarea, [data-mode=dark][data-view=studio] .jobRow input, [data-mode=dark][data-view=studio] .qa-head input, [data-mode=dark][data-view=studio] .controlrow select { background:var(--well); border-color:var(--field) }
+  [data-mode=dark][data-view=studio] form:focus-within { border-color:var(--clay) }
+  [data-mode=dark][data-view=studio] .bar .paints button.active, [data-mode=dark][data-view=studio] .qa-modes label:has(:checked), [data-mode=dark][data-view=studio] .controlrow small, [data-mode=dark][data-view=studio] .quality, [data-mode=dark][data-view=studio] #notice { background:var(--chip); color:var(--jade); border-color:#548a71 }
+  [data-mode=dark][data-view=studio] .enlarge { background:#10201eeb; color:white }
+  [data-mode=dark][data-view=studio] .outline { background:var(--raised); border-color:var(--field) }
+  [data-mode=dark][data-view=studio] .outline:hover { background:var(--chip); color:var(--jade) }
+  [data-mode=dark][data-view=studio] .spec, [data-mode=dark][data-view=studio] #jobFlags, [data-mode=dark][data-view=studio] th, [data-mode=dark][data-view=studio] .canvas { background:var(--raised) }
+  [data-mode=dark][data-view=studio] .zoomTags button, [data-mode=dark][data-view=studio] .qa-modes label { border-color:var(--field) }
+  [data-mode=dark][data-view=studio] .guide em { color:#ffa1ce }
+  [data-mode=dark][data-view=studio] .guide i { color:#7dd8ef }
+  [data-mode=dark][data-view=studio] .error, [data-mode=dark][data-view=studio] #jobErr, [data-mode=dark][data-view=studio] #dBody p.error, [data-mode=dark][data-view=studio] #pending { color:var(--signal) }
+  [data-mode=dark][data-view=studio] .controlrow button, [data-mode=dark][data-view=studio] #undo { color:var(--clay) }
+  [data-mode=dark][data-view=studio] #notice.error, [data-mode=dark][data-view=studio] .quality.attention { color:var(--signal); background:var(--light-warning) }
+  [data-mode=dark][data-view=studio] #notice.working:before { border-color:var(--jade); border-top-color:transparent }
+  [data-mode=dark][data-view=studio] .qa-pass { color:var(--jade) }
+  [data-mode=dark][data-view=studio] .qa-modes input { accent-color:var(--jade) }
+  [data-mode=dark][data-view=studio] #toast { background:#30574c }
+  /* guide */
+  [data-mode=dark][data-view=guide] #lang, [data-mode=dark][data-view=guide] #suggest button { border-color:var(--field) }
+  [data-mode=dark][data-view=guide] #search, [data-mode=dark][data-view=guide] #ask { background:var(--well); border-color:var(--field) }
+  [data-mode=dark][data-view=guide] #ask:focus-within, [data-mode=dark][data-view=guide] #suggest button:hover { border-color:var(--jade) }
+  [data-mode=dark][data-view=guide] #catalog { scrollbar-color:var(--field) transparent }
+  [data-mode=dark][data-view=guide] #catalog h3, [data-mode=dark][data-view=guide] .site small, [data-mode=dark][data-view=guide] #summaryCount, [data-mode=dark][data-view=guide] .end, [data-mode=dark][data-view=guide] dialog small, [data-mode=dark][data-view=guide] #note, [data-mode=dark][data-view=guide] .noMatch, [data-mode=dark][data-view=guide] #answer .srcs, [data-mode=dark][data-view=guide] .aiLine small { color:var(--soft) }
+  [data-mode=dark][data-view=guide] .site span, [data-mode=dark][data-view=guide] .aiLine.offline { color:var(--gold) }
+  [data-mode=dark][data-view=guide] .site:hover, [data-mode=dark][data-view=guide] .site.sel, [data-mode=dark][data-view=guide] #exportCard { color:var(--jade); background:var(--chip) }
+  [data-mode=dark][data-view=guide] .site.sel { box-shadow:inset 3px 0 var(--jade) }
+  [data-mode=dark][data-view=guide] .site.sel span, [data-mode=dark][data-view=guide] #voice:not(.listening), [data-mode=dark][data-view=guide] #answer p strong, [data-mode=dark][data-view=guide] .aiLine { color:var(--jade) }
+  [data-mode=dark][data-view=guide] #answer p { color:var(--text) }
+  [data-mode=dark][data-view=guide] #answer p a { background:var(--light-warning); color:var(--gold) }
+  [data-mode=dark][data-view=guide] #answer .srcs, [data-mode=dark][data-view=guide] dialog p, [data-mode=dark][data-view=guide] dialog .old { border-color:var(--rule) }
+  [data-mode=dark][data-view=guide] #send, [data-mode=dark][data-view=guide] #lookupAI { background:var(--forest); color:white }
+  [data-mode=dark][data-view=guide] #send:hover, [data-mode=dark][data-view=guide] #lookupAI:hover:not(:disabled) { background:var(--hover) }
+  [data-mode=dark][data-view=guide] #lookupAI:disabled { background:var(--raised); color:var(--soft) }
+  [data-mode=dark][data-view=guide] #exportCard:hover { background:#315648 }
+  [data-mode=dark][data-view=guide] .aiLine.busy span:before { border-top-color:var(--jade) }
+  /* archive */
+  [data-mode=dark][data-view=archive] input, [data-mode=dark][data-view=archive] select { border-color:var(--field); background:var(--well) }
+  [data-mode=dark][data-view=archive] nav small, [data-mode=dark][data-view=archive] .en, [data-mode=dark][data-view=archive] .entry p[lang=en], [data-mode=dark][data-view=archive] .entry .url { color:var(--soft) }
+  [data-mode=dark][data-view=archive] nav .active, [data-mode=dark][data-view=archive] nav button:hover { background:var(--raised); color:var(--clay) }
+  [data-mode=dark][data-view=archive] .blockhead { border-color:var(--field) }
+  [data-mode=dark][data-view=archive] mark { color:#1a231b; background:var(--gold) }
+  /* signs */
+  [data-mode=dark][data-view=signs] form { background:var(--panel); border-color:var(--rule) }
+  [data-mode=dark][data-view=signs] button, [data-mode=dark][data-view=signs] input, [data-mode=dark][data-view=signs] select { background:var(--well); border-color:var(--field) }
+  [data-mode=dark][data-view=signs] button.primary { background:var(--forest) }
+  [data-mode=dark][data-view=signs] p { color:var(--soft) }
+  [data-mode=dark][data-view=signs] #info { color:var(--gold) }
+  [data-mode=dark][data-view=signs] #info.good { color:var(--jade) }
+  [data-mode=dark][data-view=signs] #results section { color:#193e37; color-scheme:light }
+  /* events */
+  [data-mode=dark][data-view=events] header, [data-mode=dark][data-view=events] .card { background:var(--panel) }
+  [data-mode=dark][data-view=events] button, [data-mode=dark][data-view=events] .button { background:var(--raised); border-color:var(--field) }
+  [data-mode=dark][data-view=events] button:hover, [data-mode=dark][data-view=events] .button:hover { background:#315147; border-color:var(--jade) }
+  [data-mode=dark][data-view=events] button.primary, [data-mode=dark][data-view=events] .button.primary { background:var(--forest); color:white; border-color:var(--forest) }
+  [data-mode=dark][data-view=events] button.primary:hover, [data-mode=dark][data-view=events] .button.primary:hover { background:var(--hover); border-color:var(--hover) }
+  [data-mode=dark][data-view=events] button.accent { background:var(--clay-bg); color:white; border-color:var(--clay-bg) }
+  [data-mode=dark][data-view=events] button.accent:hover { background:#bd4529 }
+  [data-mode=dark][data-view=events] nav button, [data-mode=dark][data-view=events] button.lite { background:transparent }
+  [data-mode=dark][data-view=events] nav button:hover { background:transparent; color:var(--jade) }
+  [data-mode=dark][data-view=events] nav button[aria-current=true], [data-mode=dark][data-view=events] .edit-help a, [data-mode=dark][data-view=events] .artmessage { color:var(--jade) }
+  [data-mode=dark][data-view=events] #status:before { background:var(--jade) }
+  [data-mode=dark][data-view=events] nav, [data-mode=dark][data-view=events] .time>div, [data-mode=dark][data-view=events] .plan-tools { border-color:var(--rule) }
+  [data-mode=dark][data-view=events] .artframe, [data-mode=dark][data-view=events] .metric, [data-mode=dark][data-view=events] .copy, [data-mode=dark][data-view=events] .plan-tools #aiProgress:not(:empty), [data-mode=dark][data-view=events] .plan-highlight { background:var(--raised) }
+  [data-mode=dark][data-view=events] input, [data-mode=dark][data-view=events] select, [data-mode=dark][data-view=events] textarea, [data-mode=dark][data-view=events] .arttools #building { background:var(--well); border-color:var(--field) }
+  [data-mode=dark][data-view=events] input[type=checkbox] { accent-color:var(--jade) }
+  [data-mode=dark][data-view=events] .chip { background:var(--chip); color:var(--jade) }
+  [data-mode=dark][data-view=events] .note, [data-mode=dark][data-view=events] #alerts, [data-mode=dark][data-view=events] .error { background:var(--light-warning); color:var(--gold) }
+  [data-mode=dark][data-view=events] .error, [data-mode=dark][data-view=events] button.danger, [data-mode=dark][data-view=events] .artmessage.warn { color:var(--signal) }
+  [data-mode=dark][data-view=events] .time p, [data-mode=dark][data-view=events] .plan-highlight p, [data-mode=dark][data-view=events] #artHelp { color:var(--soft) }
+  [data-mode=dark][data-view=events] .swatch { border-color:var(--panel) }
+  [data-mode=dark][data-view=events] .summary { border-top-color:var(--jade) }
+  [data-mode=dark][data-view=events] .bar { background:var(--field) }
+  [data-mode=dark][data-view=events] .plan-tools .caution { color:var(--gold) }
+  [data-mode=dark][data-view=events] .plan-tools #aiProgress.warn { color:var(--signal); background:var(--light-warning) }
+  [data-mode=dark][data-view=events] #qr { background:white; color:#143e37; color-scheme:light }
+  [data-mode=dark][data-view=events] button:disabled, [data-mode=dark][data-view=events] #poster[aria-disabled=true] { opacity:1; color:#bdd3ca; background:#344d46; border-color:#526b63 }
+  [data-mode=dark][data-view=events] #toast { background:#30574c }
+  /* ledger */
+  [data-mode=dark][data-view=ledger] aside, [data-mode=dark][data-view=ledger] .inspect, [data-mode=dark][data-view=ledger] .batch, [data-mode=dark][data-view=ledger] table, [data-mode=dark][data-view=ledger] #ledger tr { background:var(--panel); border-color:var(--rule) }
+  [data-mode=dark][data-view=ledger] .eyebrow, [data-mode=dark][data-view=ledger] p, [data-mode=dark][data-view=ledger] .railhead h2 span, [data-mode=dark][data-view=ledger] .toolbar, [data-mode=dark][data-view=ledger] #stats, [data-mode=dark][data-view=ledger] .hint, [data-mode=dark][data-view=ledger] #ledger td small, [data-mode=dark][data-view=ledger] #ledger td:before { color:var(--soft) }
+  [data-mode=dark][data-view=ledger] #clear:hover { background:#462f2c; color:var(--signal) }
+  [data-mode=dark][data-view=ledger] button:disabled, [data-mode=dark][data-view=ledger] #clear:disabled, [data-mode=dark][data-view=ledger] #json:disabled, [data-mode=dark][data-view=ledger] #extract:disabled { opacity:1; color:#a5bdb4; border-color:var(--rule); cursor:not-allowed }
+  [data-mode=dark][data-view=ledger] #clear:disabled { background:transparent }
+  [data-mode=dark][data-view=ledger] #csv:disabled { opacity:1; background:#405c4d; color:#e0efdd; cursor:not-allowed }
+  [data-mode=dark][data-view=ledger] #upload, [data-mode=dark][data-view=ledger] .solid, [data-mode=dark][data-view=ledger] #restore { background:var(--forest) }
+  [data-mode=dark][data-view=ledger] #upload:hover, [data-mode=dark][data-view=ledger] .solid:hover, [data-mode=dark][data-view=ledger] #restore:hover { background:var(--hover) }
+  [data-mode=dark][data-view=ledger] .outline, [data-mode=dark][data-view=ledger] #tests, [data-mode=dark][data-view=ledger] .titlebar button, [data-mode=dark][data-view=ledger] #fit, [data-mode=dark][data-view=ledger] .toolbar #backdrop { background:var(--raised); border-color:var(--field) }
+  [data-mode=dark][data-view=ledger] .outline:hover, [data-mode=dark][data-view=ledger] #tests:hover, [data-mode=dark][data-view=ledger] .view button:hover, [data-mode=dark][data-view=ledger] .toolbar #backdrop:hover, [data-mode=dark][data-view=ledger] #fit:hover { background:var(--chip) }
+  [data-mode=dark][data-view=ledger] input:not([type=checkbox]), [data-mode=dark][data-view=ledger] select, [data-mode=dark][data-view=ledger] textarea, [data-mode=dark][data-view=ledger] #filter { background:var(--well); border-color:var(--field) }
+  [data-mode=dark][data-view=ledger] .item.selected { background:var(--chip); border-color:var(--jade) }
+  [data-mode=dark][data-view=ledger] .meter { background:var(--field) }
+  [data-mode=dark][data-view=ledger] .notice { background:#213743; color:#b7d9ff }
+  [data-mode=dark][data-view=ledger] .notice.good { background:var(--chip); color:var(--jade) }
+  [data-mode=dark][data-view=ledger] .notice.warn, [data-mode=dark][data-view=ledger] .chip.warn, [data-mode=dark][data-view=ledger] #restoreNote { background:var(--light-warning); color:var(--gold) }
+  [data-mode=dark][data-view=ledger] .notice p { color:inherit }
+  [data-mode=dark][data-view=ledger] pre, [data-mode=dark][data-view=ledger] .chip, [data-mode=dark][data-view=ledger] th, [data-mode=dark][data-view=ledger] #ledger tbody tr:hover { background:var(--raised) }
+  [data-mode=dark][data-view=ledger] body.drag:after { background:#16372ff2 }
+  [data-mode=dark][data-view=ledger] .rights { border-color:var(--rule) }
+  [data-mode=dark][data-view=ledger] #ledger td:first-child, [data-mode=dark][data-view=ledger] #dirTop { color:var(--jade) }
+  [data-mode=dark][data-view=ledger] #ledger td:nth-child(7) button { background:var(--chip) }
+}
