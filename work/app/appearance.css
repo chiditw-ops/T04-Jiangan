@@ -243,3 +243,88 @@ button#modeSwitch:active { transform:scale(.96) }
   [data-mode=dark][data-view=ledger] #ledger td:first-child, [data-mode=dark][data-view=ledger] #dirTop { color:var(--jade) }
   [data-mode=dark][data-view=ledger] #ledger td:nth-child(7) button { background:var(--chip) }
 }
+/* Jiang'an · Blue hour */
+@media screen{
+html[data-view]{
+ --glass:rgba(255,255,255,.68);--rim:#ffffffdf;--depth:0 12px 35px #27447112,inset 0 1px 1px #ffffffc9;
+ --ink2:#172d46;--sub2:#455d75;--blue:#225b9d;--shine:#ffffffeb;--shade:#93b1d839;
+ --base:#edf3fc;--sky:#b6dafa;--mist:#eadcf9;--tide:#aee7e6;
+ background:radial-gradient(ellipse 54% 64% at 3% 5%,var(--sky),transparent),radial-gradient(ellipse 55% 74% at 98% 50%,var(--mist),transparent),radial-gradient(ellipse 65% 48% at 28% 100%,var(--tide),transparent),var(--base)!important;background-attachment:fixed!important;min-height:100%;color:var(--ink2)
+}
+html[data-view][data-mode=dark]{--glass:rgba(21,36,54,.81);--rim:#c3dff52e;--depth:0 14px 36px #0003,inset 0 1px 1px #ffffff14;--ink2:#f1f8ff;--sub2:#c0d4eb;--blue:#9dd5ff;--shine:#ffffff17;--shade:#09172757;--base:#101927;--sky:#173e64;--mist:#392c53;--tide:#124650}
+html[data-view] body{background:transparent!important;color:var(--ink2);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+html[data-view] body>header,html[data-view] dialog,html[data-view] :is(.intro,.spec,.card,#answer,#ask,#overview,.inspect,.batch,#ledger,.railhead),html[data-view] main>aside,html[data-view=login] main{
+ background:var(--glass)!important;backdrop-filter:blur(26px) saturate(145%);border-color:var(--rim)!important;box-shadow:var(--depth)!important;color:var(--ink2);border-radius:22px}
+html[data-view] body>header{border-radius:0;box-shadow:0 5px 20px #2049750b!important}
+html[data-view] dialog{background:color-mix(in srgb,var(--base) 88%,transparent)!important}
+html[data-view] dialog::backdrop{background:#09193161;backdrop-filter:blur(9px)}
+html[data-view] :is(button,.button,.back,#modeSwitch):not(.site,.item,.paints button,.swatch,.chip,.link,.quiet,.close,.enlarge,.danger,.active,.on,[aria-current=true],[aria-pressed=true],.listening){
+ background:linear-gradient(175deg,var(--shine),var(--shade)),var(--glass)!important;color:var(--ink2)!important;border-radius:15px!important;border:1px solid var(--rim)!important;box-shadow:inset 0 1px 1px var(--shine),0 2px 1px #304b6f30,0 5px 10px #1e45721a!important;transition:transform .16s,filter .16s}
+html[data-view] body :is(button.primary,.button.primary,button.orange,button.accent,button.solid,#upload,#speak,#send,#lookupAI,#aiTest,#share.on,button#workspace.on,button#register.on,button#generate):not(:disabled,:hover:active),html[data-view=home] .card .action{
+ color:white!important;background:linear-gradient(175deg,#4f94db,#205cb3 80%)!important;border:1px solid #5995d9!important;box-shadow:inset 0 1px 1px #ffffffad,0 2px 1px #143e82,0 7px 16px #144d942e!important;border-radius:16px!important}
+html[data-view] :is(button,.button):enabled:hover{filter:brightness(1.055);transform:translateY(-1px)}
+html[data-view] :is(button,.button):enabled:active{transform:translateY(2px);filter:brightness(.94)}
+html[data-view] :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea,select){background:var(--glass)!important;color:var(--ink2)!important;border-color:#8ca5be70!important;border-radius:12px!important;box-shadow:inset 0 2px 5px #162f5010}
+html[data-view] :is(input,textarea)::placeholder{color:var(--sub2);opacity:.86}
+html[data-view] :focus-visible{outline:3px solid #388ceb!important;outline-offset:2px}
+html[data-view=home] body>header{background:transparent!important;box-shadow:none!important;backdrop-filter:none}
+html[data-view=home] .hero{background:linear-gradient(116deg,#112640,#192336 54%,#121929)!important;border-radius:30px;box-shadow:0 18px 36px #112b532b;border:1px solid var(--rim)}
+html[data-view=home] .hero img{height:100%;width:69%;object-fit:cover;object-position:50% 21%;right:0;mask-image:linear-gradient(90deg,transparent,#000 46%);filter:none!important;opacity:1!important}
+html[data-view=home] .hero h1{color:#fff!important;letter-spacing:.13em;font-family:STSong,SimSun,serif;text-shadow:0 2px 12px #0004}
+html[data-view=home] .hero :is(.over,h1 span){color:#ffd992!important}
+.hero h1 small{display:block;font:400 clamp(12px,1.2vw,16px)/1.6 "Microsoft YaHei";letter-spacing:.14em;margin-top:1em}
+.photoNote{position:absolute;bottom:12px;right:12px;background:#101927b8;color:white;border:1px solid #fff4;backdrop-filter:blur(16px);padding:6px 13px;border-radius:17px;font-size:12px;max-width:90%}
+.photoNote summary{cursor:pointer}.photoNote a{text-decoration:underline;color:white!important}
+html[data-view=home] .card{border:1px solid var(--rim);position:relative;overflow:hidden;transition:transform .22s}
+html[data-view=home] .card:hover{transform:translateY(-5px)}
+html[data-view=home] .card .top svg{width:46px;height:46px;background:linear-gradient(140deg,color-mix(in srgb,var(--hue) 62%,white),var(--hue))!important;color:white;padding:10px;border-radius:15px;box-shadow:inset 0 1px 2px #fffd,0 6px 14px color-mix(in srgb,var(--hue) 23%,transparent)}
+.card:nth-child(1){--hue:#a44738}.card:nth-child(2){--hue:#067570}.card:nth-child(3){--hue:#7153b1}.card:nth-child(4){--hue:#225da8}
+html[data-view=home] .card .action{padding:9px 15px;font-size:14px;background:linear-gradient(173deg,color-mix(in srgb,var(--hue) 85%,white),var(--hue))!important;box-shadow:inset 0 1px 2px #fffa,0 2px 1px color-mix(in srgb,var(--hue) 75%,black),0 6px 15px #1f315b20!important;border-color:transparent!important}
+html[data-view=home] :is(.card p,.status,.label,footer){color:var(--sub2)!important}
+html[data-view=home] .card h3{color:var(--ink2)!important}
+html[data-view=home] #stop{padding:6px 12px}
+html[data-view=studio] .intro,html[data-view=events] #overview{padding:clamp(14px,2vw,30px);margin-block:18px;border:1px solid var(--rim)}
+html[data-view=studio] .intro form{background:var(--glass)!important;border-radius:18px}
+html[data-view=guide] #hero{background:linear-gradient(118deg,var(--glass),var(--sky))!important;color:var(--ink2)!important;border-radius:22px;box-shadow:var(--depth)}
+html[data-view=guide] #hero :is(#placeName,#counter,#address,#audioStatus){color:var(--ink2)!important}
+html[data-view=guide] #nav .site.sel,html[data-view=ledger] #queue .selected{background:color-mix(in srgb,var(--sky) 65%,var(--glass))!important;border-radius:14px;color:var(--ink2)}
+html[data-view=guide] #nav,html[data-view=ledger] :is(aside,.inspect,.railhead){border-radius:0}
+html[data-view=guide] :is(#lang,#library,#speed,#next,#openNav),html[data-view=ledger] #clear{padding:5px 9px}
+html[data-view=events] nav{gap:8px}
+html[data-view=events] nav button{padding-inline:12px}
+html[data-view=ledger] .batch{padding:12px 15px}
+html[data-view=ledger] .stage{border-radius:18px;box-shadow:0 8px 24px #1b34541a}
+#credit{font-size:12px;line-height:1.55;margin-top:9px;text-align:center;color:var(--sub2);overflow-wrap:anywhere}
+#credit a{color:var(--blue);text-underline-offset:3px}
+@media(max-width:680px){
+html[data-view=home] .hero{height:185px;border-radius:22px}
+html[data-view=home] .hero h1{font-size:30px;letter-spacing:.03em}
+html[data-view=home] .hero small{max-width:13em;letter-spacing:0}
+html[data-view=home] .hero .copy{padding-bottom:18px}
+html[data-view=home] .hero img{width:65%;object-position:60% 20%}
+html[data-view=home] .card .action{padding:8px 10px;font-size:12px}
+html[data-view=home] .card{padding:14px}
+html[data-view=home] .card .top svg{width:39px;height:39px}
+html[data-view=home] .photoNote{font-size:10px;bottom:8px;right:8px}
+html[data-view=guide] :is(#lang,#library,#speed,#next,#openNav){padding:3px 5px}
+}
+@media(prefers-reduced-motion:reduce){html[data-view] *{transition:none!important;transform-origin:center}}
+}
+@media screen{
+html[data-view=studio] body>header{backdrop-filter:none;background:linear-gradient(110deg,var(--base),var(--glass))!important}
+html[data-view=ledger] header :is(#help,.brand svg){color:var(--blue)!important}
+html[data-view=ledger] header nav button:not(.on){color:var(--ink2)!important}
+html[data-view=ledger] header nav button{height:42px;align-self:center;padding:0 12px}
+html[data-view=ledger] header nav button:after{display:none}
+html[data-view=ledger] #credit a{display:inline-block}
+html[data-view] button:is(#info,#source,#help){padding-inline:10px}
+html[data-view=home] .hero small{text-wrap:balance}
+@media(max-width:680px){
+html[data-view=home] .hero small{max-width:10em;line-height:1.75}
+html[data-view=ledger] header nav button{padding:0 6px;height:34px}
+html[data-view=studio] .nav{gap:5px}
+html[data-view=studio] .nav button:not(#all){padding:6px}
+html[data-view=studio] #all{background:linear-gradient(#f7fbff,#dae6f6)!important;color:#53677b!important;opacity:1}
+html[data-view=studio] #all:enabled{background:linear-gradient(#458adb,#1f54a1)!important;color:white!important}
+}
+}

@@ -1,6 +1,6 @@
 <!doctype html><html data-view="login" data-tint="#fffefa" lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>江岸手记 · 主办方登录</title>
 <style>*{box-sizing:border-box}body{min-height:100dvh;display:grid;place-items:center;margin:0;background:#f8f1e1;color:#194539;font:15px/1.75 "Microsoft YaHei",sans-serif}main{width:min(430px,92%);border:1px solid #d9d9c9;padding:34px;background:#fffef9;border-radius:16px}h1{font:700 29px STSong,SimSun,serif;margin:18px 0 10px}b{color:#b24423;font:700 13px Georgia;letter-spacing:2px}p{margin:8px 0 20px}input,button{display:block;width:100%;border:1px solid #c4cfbf;color:inherit;background:#fbfaf5;margin:10px 0;border-radius:9px;padding:12px;font:inherit}button{border:0;background:#174a3c;color:#fff;cursor:pointer}small{display:block;color:#657369}#message{color:#af4325;margin:12px 0}</style><script src="/appearance.js"></script><link rel="stylesheet" href="/appearance.css">
-<main><button type="button" id="modeSwitch" aria-label="切换至深色模式"><svg aria-hidden="true" viewBox="0 0 24 24"><path class="moon" d="M21 13A9.2 9.2 0 0 1 11 3a9.1 9.1 0 1 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg><span>深色</span></button><b>JIANG’AN　 /　 T04</b><h1 id="head">正在打开江岸手记</h1><p id="message" role="status">正在连接本机工作台…</p></main>
+<main><button type="button" id="modeSwitch" aria-label="切换至深色模式"><svg aria-hidden="true" viewBox="0 0 24 24"><path class="moon" d="M21 13A9.2 9.2 0 0 1 11 3a9.1 9.1 0 1 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg><span>深色</span></button><b>JIANG’AN　 /　 WUHAN</b><h1 id="head">正在打开江岸手记</h1><p id="message" role="status">正在连接本机工作台…</p></main>
 <script>
 (async()=>{
  const code=new URLSearchParams(location.hash.slice(1)).get('unlock');
@@ -12,7 +12,7 @@
   location.replace('/');
  }catch{
   document.getElementById('head').textContent='重新打开工作台';
-  document.getElementById('message').textContent='请双击桌面上的「T04-江岸手记」，自动进入本机管理页面。';
+  document.getElementById('message').textContent='请双击桌面上的「江岸手记」，自动进入本机管理页面。';
  }
 })();
 </script></html>

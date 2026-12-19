@@ -40,13 +40,13 @@ const angles=['从斜侧三分之四视角看主立面','正对标志性立面�
 const detail=['前景以稀疏梧桐叶框景','屋顶两只小飞鸟作点景','斜落的树影投在空旷街面','一辆老自行车靠在墙旁，尺度很小','少量银杏叶随风飘落','前景白玉兰枝错落，勿遮挡主体','细微的涟漪映出建筑倒影','石铺路面的小水洼映出檐角'];
 function pick(a){return a[crypto.getRandomValues(new Uint32Array(1))[0]%a.length]}
 const local=/^https?:$/.test(location.protocol)&&['127.0.0.1','localhost'].includes(location.hostname);
-const offline='请双击桌面上的「T04-江岸手记」重新连接绘图服务。';
+const offline='请双击桌面上的「江岸手记」重新连接绘图服务。';
 async function api(route,data){
  if(!local)throw Error(offline);
  let res;try{res=await fetch('/api/art/'+route,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify(data||{})})}catch{throw Error('本机服务连接中断，请检查服务窗口。确认剩余额度后再重新绘图。')}
  if(res.status===403)throw Error('仅限本机管理员，请回到首页重新登录。');
  const r=await res.json().catch(()=>null);
- if(!r?.ok)throw Error(r?.error||'请启动新版 T04 服务。');
+ if(!r?.ok)throw Error(r?.error||'请启动江岸手记服务。');
  return r;
 }
 let batch=null,busy=false;
@@ -103,7 +103,7 @@ async function create({topic,features='',count=1,kind,onProgress=()=>{}}){
  busy=true;
  try{
  const cfg=await api('status');
- if(!cfg.ready)throw Error('请先点「绘图设置」配置比赛生图密钥。');
+ if(!cfg.ready)throw Error('请先点「绘图设置」配置绘图密钥。');
  let d=[topic.trim(),features.trim()];
  const key=JSON.stringify([kind,...d,count,cfg.model]);
  if(batch?.key!==key)batch={key,...make(d,kind,count,cfg.model)};
@@ -146,7 +146,7 @@ async function configure(){
  const p=document.createElement('dialog');
  p.id='heritageOptions';
  p.style.cssText='box-sizing:border-box;margin:auto;position:fixed;inset:0;border:1px solid #c8c7b5;max-height:91dvh;overflow:auto;padding:24px;width:min(430px,94vw);max-width:94vw;border-radius:18px;color:#153c36;background:#fffdf6;text-align:left;font:14px/1.65 "Microsoft YaHei",sans-serif;box-shadow:0 20px 90px #11221f33';
- p.innerHTML='<form method="dialog" style="display:block;padding:0;margin:0;background:none;border:0"><button type="button" aria-label="关闭绘图设置" data-exit style="float:right;color:#214a43;background:none;font-size:24px">×</button><div style="letter-spacing:2px;font-size:11px;color:#976237">JIANG’AN　/　SAIG</div><h2 style="font:700 23px/1.4 SimSun,serif;margin:8px 0">绘图设置</h2><p role="status" style="white-space:pre-line;overflow-wrap:anywhere;margin:12px 0;line-height:1.6"></p><section hidden><label style="display:block;margin:12px 0">绘图模型<select style="box-sizing:border-box;display:block;margin:6px 0 12px;width:100%;height:45px;color:#153c36;background:#fff;border:1px solid #bbb8aa;border-radius:7px;padding:0 10px"></select></label><label>更换比赛密钥（选填）<input type="password" autocomplete="new-password" maxlength="320" style="box-sizing:border-box;display:block;margin:6px 0 12px;width:100%;height:45px;color:#153c36;background:#fff;border:1px solid #bbb8aa;border-radius:7px;padding:0 10px" placeholder="留空沿用当前配置"></label><div style="font-size:13px">新密钥只在本次服务内存中使用。只将建筑名、外观与构图描述发给比赛服务，不发送报名资料。生成三款会使用 3 张额度，一张海报用 1 张。预览、换产品和导出不耗额度。</div><div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap"><button type="submit" style="border:0;border-radius:8px;background:#15473b;color:white;padding:10px 15px">应用设置</button><button data-reset type="button" style="border:1px solid #abb8ac;border-radius:8px;background:none;color:#15473b;padding:10px">恢复启动配置</button></div></section></form>';
+ p.innerHTML='<form method="dialog" style="display:block;padding:0;margin:0;background:none;border:0"><button type="button" aria-label="关闭绘图设置" data-exit style="float:right;color:#214a43;background:none;font-size:24px">×</button><div style="letter-spacing:2px;font-size:11px;color:#976237">JIANG’AN　/　ART</div><h2 style="font:700 23px/1.4 SimSun,serif;margin:8px 0">绘图设置</h2><p role="status" style="white-space:pre-line;overflow-wrap:anywhere;margin:12px 0;line-height:1.6"></p><section hidden><label style="display:block;margin:12px 0">绘图模型<select style="box-sizing:border-box;display:block;margin:6px 0 12px;width:100%;height:45px;color:#153c36;background:#fff;border:1px solid #bbb8aa;border-radius:7px;padding:0 10px"></select></label><label>更换API 密钥（选填）<input type="password" autocomplete="new-password" maxlength="320" style="box-sizing:border-box;display:block;margin:6px 0 12px;width:100%;height:45px;color:#153c36;background:#fff;border:1px solid #bbb8aa;border-radius:7px;padding:0 10px" placeholder="留空沿用当前配置"></label><div style="font-size:13px">新密钥只在本次服务内存中使用。只将建筑名、外观与构图描述发给绘图服务，不发送报名资料。生成三款会使用 3 张额度，一张海报用 1 张。预览、换产品和导出不耗额度。</div><div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap"><button type="submit" style="border:0;border-radius:8px;background:#15473b;color:white;padding:10px 15px">应用设置</button><button data-reset type="button" style="border:1px solid #abb8ac;border-radius:8px;background:none;color:#15473b;padding:10px">恢复启动配置</button></div></section></form>';
  document.body.append(p);
  p.onclose=()=>p.remove();p.showModal();
  const q=s=>p.querySelector(s),msg=q('p'),sel=q('select');
@@ -156,7 +156,7 @@ async function configure(){
   msg.textContent=r.ready?'已连接本机服务 · '+r.source:'本机还没有密钥';
   sel.replaceChildren(...r.models.map(m=>new Option(m,m,false,r.model===m)));
   q('section').hidden=false;
-  if(r.ready)try{let z=await api('quota');msg.textContent+='\n比赛图片剩余 '+z.left+' 张'}catch{msg.textContent+='\n暂未查到图片额度，生成前请先核对。'}
+  if(r.ready)try{let z=await api('quota');msg.textContent+='\n可用图片额度 '+z.left+' 张'}catch{msg.textContent+='\n暂未查到图片额度，生成前请先核对。'}
  }
  async function run(action,d){
   msg.textContent='正在检查本机配置…';

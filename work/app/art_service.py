@@ -101,22 +101,22 @@ class Studio:
         if not self.active.acquire(False):raise ValueError('绘图服务正忙，请等当前这张完成再操作。')
         try:
             if action=='quota':
-                if not self.key:raise ValueError('尚无比赛密钥。')
+                if not self.key:raise ValueError('尚无API 密钥。')
                 a=api('/api/v1/saig/quota',{'suffix':self.key[-6:]},timeout=10)
                 rem=a.get('remaining',{}).get('images')
                 if type(rem)!=int:raise ValueError('暂无额度信息。')
                 return dict(left=rem)
             if action=='config':
                 m=d.get('model')
-                if m not in MODELS:raise ValueError('请选择比赛提供的绘图模型。')
+                if m not in MODELS:raise ValueError('请选择可用的绘图模型。')
                 if d.get('reset'):self.key,self.source=self.builtin
                 elif d.get('key'):
                     k=field(d,'key',320)
-                    if not re.fullmatch('sk-[a-zA-Z0-9_-]{20,317}',k):raise ValueError('请填写完整的比赛密钥。')
+                    if not re.fullmatch('sk-[a-zA-Z0-9_-]{20,317}',k):raise ValueError('请填写完整的API 密钥。')
                     self.key,self.source=k,'本次服务内存'
                 self.model=m
                 return self.status()
-            if not self.key:raise ValueError('请先在「绘图设置」配置比赛生图密钥。')
+            if not self.key:raise ValueError('请先在「绘图设置」配置绘图密钥。')
             with self.mutex:
                 self.pending={k:v for k,v in self.pending.items() if v[0]>time.monotonic()}
             if action=='recover':

@@ -217,7 +217,7 @@ function report(n){
 }
 function render(){
  $('#status').textContent=online?'本机服务':'离线版';
- $('#overview').innerHTML=`<div class="spread"><div class="brief"><div class="kicker">EVENT STUDIO　 /　 24</div><h1>${esc(e.title||'新建活动')}</h1><small>${dateLine(e)}　 ·　${esc(e.location||'待填写集合地点')}</small></div><div class="row">${button('records','我的活动','small')}${button('new','＋ 新活动','primary small')}</div></div>`;
+ $('#overview').innerHTML=`<div class="spread"><div class="brief"><div class="kicker">EVENT STUDIO</div><h1>${esc(e.title||'新建活动')}</h1><small>${dateLine(e)}　 ·　${esc(e.location||'待填写集合地点')}</small></div><div class="row">${button('records','我的活动','small')}${button('new','＋ 新活动','primary small')}</div></div>`;
  $('#tabs').innerHTML=['活动策划','海报文案','报名签到','活动小结'].map((a,i)=>`<button aria-current="${tab===i}" data-do="tab" data-id="${i}"><span>0${i+1}</span> ${a}</button>`).join('');
  if(tab===0||tab===1)artdesk.attach(e);
  view.innerHTML=[editor,publicity,registration,review][tab]();
@@ -744,7 +744,7 @@ const artdesk=(()=>{
    <div class="artextra"><button type="button" class="lite" data-do="artAuto">按主题识别</button><details ${brief.features?'open':''}><summary>补充建筑特征</summary>
    <label><textarea id="features" rows="2" maxlength="180" placeholder="选填，例如三角转角、红砖墙和拱窗">${esc(brief.features)}</textarea></label></details></div>
    <small id="artHelp"></small>
-   <div class="artextra">${button('artImport','导入 AI 主图或第 22 题原画','lite')}<small>导入免费 · 新绘用 1 张额度</small></div>
+   <div class="artextra">${button('artImport','导入 AI 主图或文创设计原画','lite')}<small>导入免费 · 新绘用 1 张额度</small></div>
    <div class="artmessage" role="status" id="artMessage"></div>
    <div id="artActions" class="artline"></div>
   </div>`
@@ -795,7 +795,7 @@ const artdesk=(()=>{
   if(brief.pending)return;
   const d=current();
   if(!valid(d))throw Error('请先填好活动主题、时间、集合地点及名额，再导入主图');
-  box('导入已有 AI 建筑图',`<p>可选择第 22 题的原画，或有权用于本场活动的 AI 建筑图。图片在本机处理，导入不消耗生图额度。</p>
+  box('导入已有 AI 建筑图',`<p>可选择文创设计的原画，或有权用于本场活动的 AI 建筑图。图片在本机处理，导入不消耗生图额度。</p>
    <label>图中建筑名称<input id="importBuilding" maxlength="60" required value="${esc(brief.topic)}" placeholder="请核对实际建筑名称"></label>
    <label class="upload24">选择 JPG、PNG 或 WebP，最多 14 MB<input type="file" accept="image/jpeg,image/png,image/webp" id="importArt"></label>
    <label class="upload24"><input type="checkbox" id="rights24">我有权使用此图，已核对建筑外观，并同意海报标注「AI生成」。</label>

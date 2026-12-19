@@ -1,10 +1,10 @@
 # 江岸手记 · T04
 
-江岸手记供街区文创、讲解和活动运营人员使用。四个工具共用同一套主机服务和 SQLite 数据库。版本 3.1.3，面向 Windows 10 或 11 的 64 位电脑。主机建议至少 8 GB 内存，并为图稿、海报、导出文件和备份预留空间。
+江岸手记供街区文创、讲解和活动运营人员使用。四个工具共用同一套主机服务和 SQLite 数据库。版本 3.1.3（江岸夜景界面），面向 Windows 10 或 11 的 64 位电脑。主机建议至少 8 GB 内存，并为图稿、海报、导出文件和备份预留空间。
 
 ## 启动和使用
 
-1. 完整解压后双击根目录的 **启动.cmd**，或直接运行 **T04-江岸手记.exe**。应用包含 CPython 3.11 运行环境，首次启动会校验并解包。需要 Windows 桌面环境、.NET Framework 4.x 和可用的默认浏览器，建议使用新版 Edge 或 Chrome。不要直接打开源码里的 HTML。
+1. 完整解压后双击根目录的 **启动.cmd**，或直接运行 **江岸手记.exe**。应用包含 CPython 3.11 运行环境，首次启动会校验并解包。需要 Windows 桌面环境、.NET Framework 4.x 和可用的默认浏览器，建议使用新版 Edge 或 Chrome。不要直接打开源码里的 HTML。
 2. 默认仅在本机 18765 端口启动。启动器在默认浏览器打开一次性授权页。重新双击可再次进入，关闭工作台可通过首页底部按钮或系统托盘。若提示端口占用，请先在旧应用中保存工作并关闭工作台。请勿同时运行多个版本。
 3. 在首页选择「AI 设置」，填写获授权的赛事密钥，点「应用并测试」。本次输入只在当前进程有效。也可通过环境变量 `SAIG_API_KEY` 或当前用户原有的 Windows 加密配置加载。密钥不随软件分发。请求模型前确认账户授权、额度和网络可用。切勿在提示词中填写个人信息、密钥或未获授权的材料。
 4. 点击页首月亮或太阳切换外观。浏览器保存该偏好，打印稿、图片与二维码维持原色。要开放手机访客入口，在首页「手机扫码」选择可信局域网地址。手机与电脑应在同一网络且主机保持运行。只在可信内网使用普通 HTTP，结束后关闭共享。管理员工具只允许在主机使用，手机访客可打开导览和指定场次报名页。这里没有配置公网域名、云托管或 HTTPS。
@@ -46,7 +46,19 @@
 
 关闭工作台后，请将 `%LOCALAPPDATA%\Moyi-T04\events.sqlite3` 复制到受限的备份目录。升级前应备份该文件。库内包含活动、参与者昵称、授权凭证等业务数据，请勿分发。恢复前先关闭程序，保留当前库副本，再恢复匹配的备份。上传交付物时仅打包工程和许可分发的素材。
 
-源代码启动需要 Windows x64 和 Python 3.11。在解压目录运行 `python -B -X utf8 work\app\desktop.py`。保持控制台开启，关闭时在首页退出。可用 `python -B -X utf8 work\networkcheck.py` 在临时目录验证访客权限及回环监听。使用完整 CPython 3.11 x64 与 .NET Framework 4.x 编译器执行 `python -B -X utf8 work\pack.py`，新的可执行文件在 `outputs` 目录。更新时请用它替换根目录的同名程序。
+源代码启动需要 Windows x64 和 Python 3.11。在解压目录运行 `python -B -X utf8 work\app\desktop.py`。保持控制台开启，关闭时在首页退出。可用 `python -B -X utf8 work\networkcheck.py` 在临时目录验证访客权限及回环监听。使用完整 CPython 3.11 x64 与 .NET Framework 4.x 编译器执行 `python -B -X utf8 work\pack.py`，新的可执行文件为 `outputs\江岸手记.exe`。更新时请用它替换根目录的同名程序。
+
+## 建筑实拍与许可
+
+首页使用江汉关夜景。墨鉴初次打开会把三张带来源水印的实拍照片加入识别队列。导入自己的作品时，未经编辑或登记的预置照片会自动退出队列。摄影署名与 AI 生成标识用途不同，照片的来源和许可可从预览区打开。
+
+| 照片 | Wikimedia Commons 原图及作者 | 许可与改动 |
+| --- | --- | --- |
+| 江汉关夜景 | [The Fool's Age of Wandering](https://commons.wikimedia.org/wiki/File:Wuhan_Custom_House.jpg) | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/)，加水印，首页裁切显示 |
+| 江汉路 · 石雕窗饰 | [Vmenkov](https://commons.wikimedia.org/wiki/File:Hankou_Jianghan_Lu_-_P1050129.jpg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)，缩放、加水印 |
+| 江汉路 · 街角楼宇 | [Vmenkov](https://commons.wikimedia.org/wiki/File:Hankou_Jianghan_Lu_-_P1050139.JPG) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)，旋转、缩放、加水印 |
+
+以上照片的修改版本各自沿用原图所列许可。再次分发时请保留署名、出处、许可链接和改动说明。
 
 ## 史料引用
 

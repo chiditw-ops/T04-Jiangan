@@ -39,7 +39,7 @@ with zipfile.ZipFile(W/'bundle.zip','w',zipfile.ZIP_DEFLATED,compresslevel=5) as
         item.compress_type=zipfile.ZIP_DEFLATED
         z.writestr(item,data)
 (W/'manifest').write_text(''.join(hashlib.sha256(data).hexdigest()+'  '+name+'\n' for name,data in files.items()),encoding='utf-8')
-exe=O/'T04-江岸手记.exe'
+exe=O/'江岸手记.exe'
 csc=Path(os.environ['SystemRoot'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 subprocess.run([str(csc),'/nologo','/target:winexe','/optimize+','/platform:x64','/codepage:65001','/win32icon:mark.ico','/reference:System.IO.Compression.dll','/reference:System.IO.Compression.FileSystem.dll','/resource:bundle.zip,bundle','/resource:manifest,files','/out:'+str(exe),'Launcher.cs'],cwd=W,check=True)
 print(len(files),exe,exe.stat().st_size)

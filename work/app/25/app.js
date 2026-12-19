@@ -59,6 +59,11 @@ function showIndex(row,scroll=true){
 function inQueue(r,f=$('filter').value){return f==='all'||(f==='todo'?!r.saved:f==='urgent'?issues(r).length>0:f==='duplicate'?sameHash(r):f==='meta'?r.meta.hits.length>0:status(r)===f)}
 function move(d){const list=items.filter(r=>inQueue(r)),i=list.indexOf(selected);if(list.length)showIndex(list[i<0?0:(i+d+list.length)%list.length])}
 function rail(){
+  const shot=selected?.file.shot;
+  $('credit').hidden=!shot;
+  $('photoType').textContent=shot?'建筑实拍 · 来源已标注':'ORIGINAL VIEW';
+  if(shot)$('credit').innerHTML='<a target="_blank" rel="noreferrer" href="'+shot.url+'">'+shot.by+' · Wikimedia Commons</a>　<a target="_blank" rel="noreferrer" href="'+shot.license+'">CC BY-SA '+shot.ver+'</a> · '+shot.change;
+
   $('prev').disabled=$('next').disabled=items.length<2;
   const n=items.length,group=s=>items.filter(r=>status(r)===s).length,failures=items.filter(r=>r.error).length,done=items.filter(r=>!r.error&&!['waiting','processing'].includes(r.state)).length;
   $('count').textContent=n;$('total').textContent=done+' / '+n+(local?'　已处理':'　已读元数据');
@@ -110,11 +115,16 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1);
 });
 function reset(){
-  version++;items.forEach(r=>URL.revokeObjectURL(r.url));items=[];tab=0;
+  photoEpoch++;version++;items.forEach(r=>URL.revokeObjectURL(r.url));items=[];tab=0;
   $('filter').value='all';$('search').value='';$('ledgerScope').value='all';$('restoreNote').textContent='';$('restoreNote').hidden=true;
   view.style.background='';$('backdrop').textContent='底色';showIndex(null);changeTab(0);
 }
-async function importFiles(files){
+let photoEpoch=0;
+async function importFiles(files,initial=false){
+  if(!initial&&files.length){
+    photoEpoch++;
+    if(items.length&&items.every(r=>r.file.shot&&!r.dirty&&!r.saved&&!r.auth&&!r.band&&!r.uid&&!r.provider))reset();
+  }
   if(!files.length)return;
   const v=version,invalid=[]; $('filter').value='all';
 
@@ -133,6 +143,10 @@ async function importFiles(files){
       const r={file,url,w,h,meta,hash,state:local?'waiting':'review',manual:'',saved:false,dirty:false,
         source:{kind:category[0],rights:grants[0],usage:usage[0],name:'',proof:'',checked:false,remark:'',...rightsDefaults()},
         provider:'',uid:'',auth:false,band:false};
+      if(file.shot){
+        const s=file.shot;
+        Object.assign(r.source,{kind:category[5],name:s.by,proof:s.url,remark:'CC BY-SA '+s.ver+' '+s.license+' · '+s.change});
+      }
       await recoverRegistration(r);
       if(v!==version){URL.revokeObjectURL(url);return}
       items.push(r);if(!selected)showIndex(r,false);else rail();
@@ -198,7 +212,7 @@ $('directory').onchange=ev=>{
  const list=Array.from(ev.target.files).filter(f=>/\.(png|jpe?g|webp)$/i.test(f.name)).sort((a,b)=>a.webkitRelativePath.localeCompare(b.webkitRelativePath,'zh-CN',{numeric:true}));
  ev.target.value='';
  if(!list.length)return toast('所选文件夹没有可用的 PNG、JPEG 或 WebP 图片');
- const left=50-items.length;
+ const left=items.every(r=>r.file.shot&&!r.dirty&&!r.saved&&!r.auth&&!r.band&&!r.uid&&!r.provider)?50:50-items.length;
  if(!left)return toast('队列已满，请导出当前登记表后清空队列');
  if(list.length>left&&!confirm('文件夹有 '+list.length+' 张图片，本批只能载入前 '+left+' 张。继续吗？'))return;
  importFiles(list.slice(0,left));
@@ -208,3 +222,20 @@ document.ondragleave=e=>{if(!e.relatedTarget)document.body.classList.remove('dra
 document.ondrop=e=>{e.preventDefault();document.body.classList.remove('drag');showLedger(false);importFiles([...e.dataTransfer.files])};
 document.onpaste=e=>{if(e.clipboardData?.files.length&&!e.target.matches('input,textarea')){showLedger(false);importFiles([...e.clipboardData.files])}};
 $('help').onclick=()=>$('guide').showModal();$('dismiss').onclick=()=>$('guide').close();
+
+if(!location.hash.startsWith('#from=')) window.addEventListener('DOMContentLoaded',async()=>{
+ const epoch=photoEpoch;
+ try {
+ const files=await Promise.all(['江汉关夜景','江汉路 · 石雕窗饰','江汉路 · 街角楼宇'].map(async(name,i)=>{
+  const resp=await fetch('hankou'+i+'.jpg');
+  if(!resp.ok)throw Error();
+  const file=new File([await resp.blob()],name+'.jpg',{type:'image/jpeg'});
+  const ver=i?'3.0':'2.0';
+  file.shot={by:i?'Vmenkov':"The Fool's Age of Wandering",ver,
+   url:'https://commons.wikimedia.org/wiki/File:'+['Wuhan_Custom_House.jpg','Hankou_Jianghan_Lu_-_P1050129.jpg','Hankou_Jianghan_Lu_-_P1050139.JPG'][i],
+   license:'https://creativecommons.org/licenses/by-sa/'+ver+'/',change:['添加来源水印','缩放、加水印','旋转、缩放、加水印'][i]};
+  return file;
+ }));
+ if(epoch===photoEpoch&&!items.length)await importFiles(files,true);
+ }catch{toast('建筑照片加载失败，仍可导入自己的图片。')}
+});

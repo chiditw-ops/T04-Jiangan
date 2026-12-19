@@ -11,7 +11,7 @@ import ai_plan
 
 MODELS=('deepseek-v4.1-flash','qwen3.8-flash')
 _ERRORS={400:'模型不接受这次请求，请切换文字模型后重试。',
-         401:'比赛密钥无效或已过期，请在首页「AI 设置」检查。',
+         401:'API 密钥无效或已过期，请在首页「AI 设置」检查。',
          402:'当前文字模型额度不足。',403:'该密钥没有使用此模型的权限。',
          404:'所选模型已不可用，请在首页切换文字模型。',
          429:'模型请求过于频繁或额度受限，请稍后再试。'}
@@ -74,7 +74,7 @@ class TextService:
                 return self.status()
         if action not in ('guide','plan','test'):raise ValueError('暂不支持此操作。')
         with self.lock:key,model=self.studio.key,self.model
-        if not key:raise Unavailable('请在首页「AI 设置」中配置比赛密钥。')
+        if not key:raise Unavailable('请在首页「AI 设置」中配置API 密钥。')
         if action=='guide' and re.search(r'sk-[\w-]{18,}|(?<!\d)1[3-9]\d{9}(?!\d)|\S+@\S+\.\S+',str(d.get('q',''))):
             raise ValueError('请勿在提问中填写密钥或联系方式。')
         if not self.active.acquire(False):raise Unavailable('文字模型正在处理其他请求，请稍后再试。')
