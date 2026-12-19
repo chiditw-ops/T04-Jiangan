@@ -176,6 +176,14 @@ footer.container{margin:28px auto;color:var(--low);font-size:12px;text-align:cen
 #artHelp{display:block;color:#485c54;font-size:12px;line-height:1.5}
 .artmessage{font-size:13px;font-weight:600;padding:5px 0 0;color:#225341}
 .artmessage.warn{color:#9d281b}
+#posterScope{max-width:400px;margin:12px auto 0;line-height:1.55;font-size:13px}
+#posterScope.local-link{border-left:3px solid var(--orange);padding:6px 10px;background:rgba(221,131,54,.12)}
+#posterScope .lite{font-size:inherit;text-decoration:underline;text-underline-offset:3px}
+.artframe .poster-actions{gap:8px;margin-top:12px}
+.poster-actions button{font-size:13px;padding:9px 10px;min-height:41px}
+.poster-actions button[disabled]{cursor:default}
+.upload24{display:block;margin:15px 0}
+.upload24 input[type=file]{max-width:100%;margin-top:6px;font-size:13px}
 .artmessage.busy:before{content:'';display:inline-block;vertical-align:middle;margin-right:7px;width:12px;height:12px;border:2px solid #bdcbbe;border-top-color:var(--ink);border-radius:50%;animation:turnArt 1s linear infinite}
 @keyframes turnArt{to{transform:rotate(360deg)}}
 #artActions:not(:empty){margin:8px 0 14px}

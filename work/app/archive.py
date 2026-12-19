@@ -48,14 +48,18 @@ def validate(area,record):
             require(digest==image.get('sha256') and digest not in prints,'原画指纹重复或不匹配')
             prints.add(digest)
     elif area=='23':
+        import ai_guide
+        sites=ai_guide._DATA['sites']
+        count=ai_guide._DATA['recordCount']
         title=line(record.get('q'),140)
         for field in ('current','origin'):
-            require(type(record.get(field)) is int and 0<=record[field]<19)
+            require(type(record.get(field)) is int and 0<=record[field]<len(sites))
         require(record.get('provider') in ('local','ai') and record.get('en') in (0,1))
         hits=record.get('hits')
-        require(type(hits) is list and len(hits)<=80)
+        require(type(hits) is list and len(hits)<=count)
         for row in hits:
-            require(isinstance(row,list) and len(row)==2 and all(type(x) is int and 0<=x<80 for x in row))
+            require(isinstance(row,list) and len(row)==2 and all(type(x) is int and 0<=x<count for x in row))
+            require(row[0]<len(sites) and row[1]<len(sites[row[0]]['facts']))
     else:
         title=line(record.get('作品'),260)
         uid=record.get('原图SHA256')
@@ -79,6 +83,17 @@ def handle(store,method,path,d):
             return dict(rows=rows)
         require(method=='POST')
         action=d.get('action')
+        if area=='25' and action=='export':
+            # The display is limited to 500. Export every saved registration in
+            # bounded batches and reject a stale continuation after edits.
+            cursor=d.get('after','')
+            require(isinstance(cursor,str) and (not cursor or re.fullmatch('[0-9a-f]{64}',cursor)))
+            total,latest=db('SELECT count(*),max(updated) FROM archives WHERE area=?',(area,)).fetchone()
+            snapshot=str(total)+'/'+(latest or '')
+            require(not cursor or d.get('snapshot')==snapshot,'导出期间登记库已改变，请重新导出')
+            batch=db('SELECT uid,payload FROM archives WHERE area=? AND uid>? ORDER BY uid LIMIT 101',(area,cursor)).fetchall()
+            return dict(total=total,snapshot=snapshot,after=batch[99][0] if len(batch)>100 else '',
+                        records=[json.loads(row[1]) for row in batch[:100]])
         if action=='save':
             record=d.get('record')
             uid,title=validate(area,record)

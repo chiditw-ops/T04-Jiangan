@@ -3,7 +3,7 @@
 
 const catalog=[
  ['巴公房子','巴公|巴宫房子|巴工房子|巴公邸|bagong','武汉汉口黎黄陂路，三层红砖公寓。非常窄的尖角立面，一列深色高窗和小阳台，角顶小山花，两侧长翼沿分岔街道向远处延伸，浅色腰线。'],
- ['大智门火车站','大智门|老汉口站|旧汉口站|dazhimen','汉口京汉铁路历史站房，低矮横向铺开的法式浅色石砌立面，对称中厅，拱券门窗，四角深色陡斜尖顶塔亭。'],
+ ['大智门火车站','大智门|老汉口站|旧汉口站|dazhimen','武汉汉口京汉铁路大智门站现存站房，横向低矮的法式四堡式建筑。正面中厅的核心是一扇巨大的半圆拱窗，窗的直边在下方。主厅前后四角各一座塔堡，深灰蓝色内收弧面金属盔顶，前后塔堡可部分遮挡，低矮附翼。正面平视，保留立面的水平比例。中厅屋顶没有中央高塔、钟楼或尖顶。前方为平坦街道，不画水池、河流，不画街角洋楼。'],
  ['古德寺圆通宝殿','古德寺|圆通宝殿|古德庵|gude','汉口工农兵路，浅灰米色南亚风格方形佛殿，尖拱回廊、细柱、镂空圆形花窗，屋顶有九座佛塔，地面视角至多可见七座，不画传统中式大屋顶。'],
  ['江汉关大楼','江汉关|汉口海关|hankow customs','武汉汉口沿江大道海关，方形浅色石材基座楼群，中央一座高耸的四面大钟塔，深色钟针，端正欧式古典柱廊。'],
  ['平和打包厂旧址','平和打包厂|平和坊|平和工厂|pinghe','汉口青岛路真实红砖棉花打包工业厂房，厚砖墙、高而深的通廊，重复工业窗、钢制构件和货物滑道，远离住宅楼风格。'],
@@ -62,7 +62,12 @@ function make(d,kind,count,model){
  let pool=styles.filter(x=>!last.split('|').includes(x[0])),jobs=[];
  for(let i=0;i<count;i++){
    const st=pick(pool);pool=pool.filter(x=>x!==st);
-   jobs.push({kind,building,features,style:st[0],art:st[1]+'。'+pick(angles)+'。'+pick(detail)+'。建筑占画面约'+pick([59,62,65,68,70])+'%。',seed:crypto.getRandomValues(new Uint32Array(4)).join('-')});
+   // The three plates of one site must agree on geometry. Vary colour and medium.
+   const station=building==='大智门火车站';
+   const view=station?'沿正面中轴平视完整车站，中央半圆拱窗必须清晰，塔顶、两翼不可被遮挡':
+     building==='巴公房子'?'从尖角前方平视，长翼沿街道分开，完整保留红砖三层的尖角轮廓':pick(angles);
+   const decor=pick(detail.slice(0,6));
+   jobs.push({kind,building,features,style:st[0],art:st[1]+'。'+view+'。'+decor+'。建筑占画面约'+(station?65:pick([59,62,65,68,70]))+'%。',seed:crypto.getRandomValues(new Uint32Array(4)).join('-')});
  }
  try{localStorage.setItem('moyi-art-last',jobs.map(a=>a.style).join('|'))}catch{}
  return {jobs,done:[],ticket:'',model};

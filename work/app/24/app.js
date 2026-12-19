@@ -58,6 +58,10 @@ async function saveEvent(data){
    if(row.e.scopeLocked||people.length)e.scopeLocked=true;
   }
   if(locked()&&changedScope(data))throw Object.assign(Error('已有报名记录，请另建空名单活动'),{code:'EVENT_SCOPE_LOCKED'});
+  if(e.attendance){
+   if(data.capacity!==e.capacity)throw Error('已保留完结统计，不能更改本场名额');
+   if(!online)data.attendance=e.attendance
+  }
   if(e.scopeVersion)data.scopeVersion=e.scopeVersion;
  }
  if(data.id&&stamp(data)<=Date.now()&&e.start!==data.start)throw Error('改期须选择未来时间');
@@ -78,7 +82,45 @@ const checked=()=>people.filter(p=>p.checked).length;
 const percent=(n,d)=>d?Math.round(n*100/d)+'%':'—';
 const metrics=arr=>'<div class="metrics">'+arr.map(([label,num])=>`<div class="metric"><small>${label}</small><b>${num}</b></div>`).join('')+'</div>';
 function art(){
- return `<figure class="artframe"><div class="spread"><h3>建筑文创海报</h3><div class="row">${palettes.map((p,i)=>`<button title="${['江绿','靛蓝','陶红'][i]}" data-do="style" data-id="${i}" style="background:linear-gradient(130deg,${p[1]} 52%,${p[2]} 52%)" class="swatch ${e.style===i?'chosen':''}"></button>`).join('')}</div></div>${artdesk.form()}<canvas class="art" id="poster" data-do="zoom" aria-label="海报预览"></canvas><div class="row">${button('zoom','放大预览','small')}${button('png','下载高清海报 ↓','primary flex')}</div></figure>`
+ return `<figure class="artframe"><div class="spread"><h3>建筑文创海报</h3><div class="row">${palettes.map((p,i)=>`<button title="${['江绿','靛蓝','陶红'][i]}" data-do="style" data-id="${i}" style="background:linear-gradient(130deg,${p[1]} 52%,${p[2]} 52%)" class="swatch ${e.style===i?'chosen':''}"></button>`).join('')}</div></div>${artdesk.form()}<canvas class="art" id="poster" data-do="zoom" aria-label="海报预览"></canvas>
+ <div id="posterScope" role="status"></div>
+ <div class="row poster-actions">${button('zoom','放大预览','small')}${button('png','下载高清海报 ↓','primary flex')}${button('pngPlain','无二维码印刷稿 ↓','small')}${button('inspect25','送至墨鉴自查','small flex')}</div></figure>`
+}
+function localGuide(){
+ return `<strong>当前报名链接仅限本机，手机无法扫码。</strong><p>请让手机和电脑连接同一可信网络，在 <a href="../index.html" target="_blank" rel="noopener">工作台首页 ↗</a> 打开「手机扫码」，选择局域网地址。回到此处更新链接并试扫，活动期间保持服务开启。</p>
+ <div class="row">${button('networkRefresh','更新报名链接','small')}${button('pngPlain','下载无二维码印刷稿','primary small')}</div>`
+}
+function posterScope(){
+ if(!link||dirty)return '当前为无二维码预览，保存活动后可生成专属报名链接。';
+ if(isLAN())return '本场仅限同一局域网扫码，印刷前请用手机试扫。';
+ return '<strong>仅本机可报名，当前预览不带二维码。</strong> '+button('networkHelp','如何开启手机扫码','lite')
+}
+async function refreshPosterURL(){
+ if(!online||!e.id)return;
+ const r=await api('/'+e.id);
+ if(!r.admin)throw Error('请重新登录后再试');
+ if(changedScope(r.event)||r.event.posterVersion!==e.posterVersion||r.event.capacity!==e.capacity||r.event.style!==e.style||r.event.aiPlan?.subtitle!==e.aiPlan?.subtitle)throw Error('其他页面已更新活动或主图，请从「我的活动」重新打开后核对');
+ link=r.url;
+ if($('#poster'))artdesk.paint(tab===0?fields():e)
+}
+async function exportPoster(mode){
+ const d=tab===0?fields():e;
+ if(!valid(d))throw Error('请先补全活动主题、地点、时间及名额');
+ if(e.id)await refreshPosterURL();
+ if(mode==='png'&&link&&!isLAN())return box('选择海报用途',localGuide());
+ if(modal.open)modal.close();
+ const qr=mode!=='pngPlain'&&isLAN()&&!dirty;
+ const c=document.createElement('canvas');
+ artdesk.output(c,d,3,qr);
+ const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
+ if(!blob)throw Error('海报导出失败，请重试');
+ if(mode==='inspect25'){
+  if(!window.JAReview?.send)throw Error('未加载墨鉴，请先下载海报，再从工作台打开墨鉴自查');
+  await window.JAReview.send(blob,d.title+'-活动海报.png',d.title);
+  return
+ }
+ download(blob,qr?'活动海报-局域网报名.png':'活动海报-无二维码印刷稿.png');
+ toast(qr?'已导出局域网报名海报，印刷前请试扫':'已导出无二维码印刷稿 · 2160 × 3072')
 }
 let stagedPlan=null;
 function planTools(){
@@ -122,31 +164,39 @@ function planBody(){
  <div class="spread"><strong>合计　¥${p.total}</strong>${dirty?button('savePlan','保存后查看海报文案 →','primary','1'):button('tab','查看海报文案 →','primary','1')}</div>`
 }
 function copies(){
- return [plan(e).brief+(link?'\n报名链接｜'+link:''),plan(e).invite+(link?'\n'+link:''),plan(e).remind];
+ return [plan(e).brief+(link?'\n报名链接（'+(isLAN()?'同一局域网':'仅限本机')+'）｜'+link:''),plan(e).invite+(link?'\n'+(isLAN()?'同一局域网报名':'仅限本机报名')+'｜'+link:''),plan(e).remind];
 }
 function publicity(){
  const texts=copies();
  return `<div class="columns"><div class="stack"><div class="card"><div class="spread"><h2>${e.aiPlan?'AI 发布文案':'发布文案'}</h2>${button('txt','下载文案包 ↓','small')}</div>
  ${['活动招募','社群短帖','行前提醒'].map((name,i)=>`<div class="spread"><h3>${name}</h3>${button('copy','复制','lite',i)}</div><div class="copy">${esc(texts[i])}</div>`).join('')}</div>
- <div class="card"><h3>发布前核对</h3><p>${link?isLAN()?'二维码用于同一局域网，服务需保持开启。':'此二维码仅可在本机访问。需手机扫码时，请在工作台首页开启「手机扫码」并重新打开活动下载。':'海报未附二维码，请向主办方现场报名。'}</p><small>海报画布 2160 × 3072 PNG · 请核对建筑轮廓、日期及名额。AI 主图为艺术创作，不可作为史料。</small></div></div>${art()}</div>`;
+ <div class="card"><h3>发布前核对</h3><p>${link?isLAN()?'二维码用于同一局域网，服务需保持开启。':'本机链接无法用于手机报名。请在工作台首页开启「手机扫码」，再更新本场链接。':'海报未附二维码，请向主办方现场报名。'}</p><small>海报画布 2160 × 3072 PNG · 请核对建筑轮廓、日期及名额。AI 主图为艺术创作，不可作为史料。</small></div></div>${art()}</div>`;
 }
 function isLAN(){return link&&!/\/\/(127\.0\.0\.1|localhost):/.test(link)}
 function roster(){
+ if(e.attendance)return `<h2>名单已清理</h2><p>只保留这场活动的匿名统计，原回执已失效。</p>
+ ${metrics([['报名人数',e.attendance.enrolled],['到场人数',e.attendance.arrived],['触发提醒',e.attendance.reminded]])}
+ <div class="row">${button('tab','查看活动小结 →','primary',3)}</div>`;
  return `<div class="spread"><h2>报名名单</h2><div class="row">${!began()?button('pause',e.closed?'恢复报名':'暂停报名',e.closed?'small primary':'small'):''}${button('refresh','刷新','small')}</div></div>
  <div class="spread"><span class="chip">${signupState(people.length)||'正在报名'}</span><small>正式提醒已触发 ${people.filter(p=>p.reminded).length} 人</small></div>
  ${metrics([['已报名',people.length],['已签到',checked()],['剩余名额',Math.max(0,e.capacity-people.length)]])}
  <div class="bar"><div style="width:${percent(people.length,e.capacity)}"></div></div>
  <div class="spread"><input type="search" id="find" placeholder="按昵称或签到码后四位查找" autocomplete="off" aria-label="查找报名"><label class="filter"><input id="pending" type="checkbox">未签到</label></div><small id="result" role="status" hidden></small><div id="rows">${people.map(p=>`<div class="listrow"><div class="flex"><strong>${esc(p.name)}</strong><small>签到码 ••${esc(p.contact.slice(-4))}　${p.reminded?'已提醒':'待提醒'}</small></div>${button('check',p.checked?'已签到 ✓':'签到',p.checked?'small':'small primary',p.id)}${button('remove','移除','lite danger',p.id)}</div>`).join('')||'<p class="muted">还没有报名。打开报名表，用昵称和自设签到码试一次。</p>'}</div>
  <div class="spread">${signupState(people.length)?'':button('join','＋ 现场报名','primary')}${button('paper','纸质报名表 ↓','small')}${people.length?button('clear','清空本场报名','lite danger'):''}</div>
- <small>仅用于本场签到、提醒与匿名统计。请定期清理，活动后先导出小结再清空报名。再次点击“已签到”可撤销。</small>`
+ <small>仅用于本场签到、提醒与匿名统计。活动结束后清理名单会保留匿名统计。再次点击“已签到”可撤销。</small>`
 }
 function registration(){
  if(!e.id)return `<section class="card"><h2>先保存活动设定</h2><p>确认时间、地点和名额后，系统将生成报名表。</p>${button('tab','去生成报名表 →','primary',0)}</section>`;
+ if(e.attendance)return `<section class="card" id="roster">${roster()}</section>`;
  return `<div class="columns"><section class="card" id="roster">${roster()}</section><div class="stack">
  <section class="card"><div class="spread"><h3>报名入口</h3><span class="chip">${link?isLAN()?'同一局域网':'本机链接':'离线使用'}</span></div>
  ${link?`<canvas id="qr" class="qr"></canvas><input id="share" readonly aria-label="报名网址" value="${esc(link)}"><div class="row">${button('link','复制链接','small')}<a class="button primary flex" target="_blank" rel="noopener" href="/24/?join=${encodeURIComponent(e.id)}">打开报名页 ↗</a></div><p class="muted">${isLAN()?'电脑和手机连接同一可信网络，保持服务运行。':'仅当前主机可用。请在工作台首页开启「手机扫码」，再打开此活动。'}</p>`:'<p>先保存活动，即可获得报名链接。</p>'}</section>
- <section class="card"><div class="spread"><h3>自动提醒</h3><span class="chip">提前 ${ahead(e)}</span></div><p>${esc(plan(e).remind)}</p><div class="row">${button('calendar','加入日历','small')}${button('test','测试提醒','small')}</div>
- <p class="muted">${online?'报名回执页保持打开时，会自动检查到点提醒。测试仅作用于已报名、打开回执页的参与者，现场代报请用日历。':'本机页面保持打开时提醒。'}关闭页面后请依靠导入的日历提醒。</p></section></div></div>`
+ <section class="card" id="schedule">${scheduleInfo()}</section></div></div>`
+}
+function scheduleInfo(){
+ if(began())return '<h3>行前提醒已结束</h3><p>开场后不再触发提醒。名单中仅记录已在回执页触发正式提醒的人数。</p>';
+ return `<div class="spread"><h3>自动提醒</h3><span class="chip">提前 ${ahead(e)}</span></div><p>${esc(plan(e).remind)}</p><div class="row">${button('calendar','加入日历','small')}${button('test','测试提醒','small')}</div>
+ <p class="muted">${online?'报名回执页保持打开时，会自动检查到点提醒。测试仅作用于已报名、打开回执页的参与者，现场代报请用日历。':'本机页面保持打开时提醒。'}关闭页面后请依靠导入的日历提醒。</p>`
 }
 
 function review(){
@@ -158,10 +208,10 @@ function review(){
  <div class="row">${button('report','导出一页小结 ↓','primary flex')}${button('print','打印','small')}</div></form></section></div>`;
 }
 function report(n){
- const p=plan(e),arrive=checked(),gap=p.goal-arrive;
- return `<div class="spread"><span class="kicker">JIANG’AN　 /　 活动小结</span><small>${finished()?'活动后统计':began()?'活动中 · 实时数据':'活动前预览 · 实时数据'}</small></div><h2>${esc(e.title)}</h2><p>${dateLine(e)}<br>${esc(e.location)}</p>
- ${metrics([['报名人数',people.length],['到场人数',arrive],['到场率',percent(arrive,people.length)]])}
- <h3>参与情况</h3><p>共开放 ${e.capacity} 个名额，报名率 ${percent(people.length,e.capacity)}，未签到 ${people.length-arrive} 人。到场目标为 ${p.goal} 人，${gap>0?'还差 '+gap+' 人。':'已达到目标。'}</p>
+ const p=plan(e),enrolled=e.attendance?.enrolled??people.length,arrive=e.attendance?.arrived??checked(),gap=p.goal-arrive;
+ return `<div class="spread"><span class="kicker">JIANG’AN　 /　 活动小结</span><small>${e.attendance?'已归档 · 匿名统计':finished()?'活动后统计':began()?'活动中 · 实时数据':'活动前预览 · 实时数据'}</small></div><h2>${esc(e.title)}</h2><p>${dateLine(e)}<br>${esc(e.location)}</p>
+ ${metrics([['报名人数',enrolled],['到场人数',arrive],['到场率',percent(arrive,enrolled)]])}
+ <h3>参与情况</h3><p>共开放 ${e.capacity} 个名额，报名率 ${percent(enrolled,e.capacity)}，未签到 ${enrolled-arrive} 人。到场目标为 ${p.goal} 人，${gap>0?'还差 '+gap+' 人。':'已达到目标。'}</p>
  <h3>成果与经费</h3><p>活动形式为${kindData[e.kind].name}，作品${!n.works?'数量未登记':'共完成 '+esc(n.works)+' 份'}。预算 ¥${p.total}，${!n.cost?'实支待登记。':'实支 ¥'+esc(n.cost)+'，'+(Number(n.cost)>p.total?'超出预算':'预算剩余')+' ¥'+Math.abs(p.total-Number(n.cost)).toFixed(2)+'。'}</p>
  <h3>匿名反馈</h3><p class="copy">${esc(n.feedback||'暂无反馈记录。')}</p><h3>下一步</h3><p>${esc(n.outcome||(gap>0?'下次提前确认到场意向，针对未满名额安排二次招募。':'保留现有分组规模，结合参与者建议调整体验时长。'))}</p><hr><small>仅汇总本活动数据，未附报名人名单。</small>`;
 }
@@ -208,7 +258,7 @@ function guestView(){
  const why=signupState(guestCount);
  view.innerHTML=`<div class="columns"><section class="card"><div class="spread"><h2>${visitor?'报名成功':'活动报名'}</h2><span class="chip" id="seats">${visitor?(visitor.checked?'已签到':'已占位'):why||'剩余 '+Math.max(0,e.capacity-guestCount)+' 席'}</span></div>
  <p>${dateLine(e)}<br>${esc(e.location)}</p><p>${esc(e.description||plan(e).desc)}</p><p class="muted">未成年人须监护人陪同并分别占位。</p>
- ${visitor?`<div class="copy"><h3>${esc(visitor.name)}，请保留签到码</h3><strong>•• ${esc(visitor.contact.slice(-4))}</strong><p>提前 ${ahead(e)} 提醒。请保持页面打开，或导入日历后确认提醒已启用。改期后请删除旧日程并重新导入。</p></div><div class="row">${button('calendar','加入日历 ↓','primary')}${button('notify','允许桌面通知','small')}</div><small id="poll" role="status">此页每 5 秒检查一次提醒，刷新可恢复当前回执。</small>
+  ${visitor?`<div class="copy"><h3>${esc(visitor.name)}，请保留签到码</h3><strong>•• ${esc(visitor.contact.slice(-4))}</strong><p>${began()?'行前提醒已结束，签到状态自动更新。':'提前 '+ahead(e)+' 提醒。请保持页面打开，或导入日历后确认提醒已启用。改期后请删除旧日程并重新导入。'}</p></div>${began()?'':'<div class="row">'+button('calendar','加入日历 ↓','primary')+button('notify','允许桌面通知','small')+'</div>'}<small id="poll" role="status">此页每 5 秒更新一次，刷新可恢复当前回执。</small>
  <hr><div class="row">${!began()&&!visitor.checked?button('cancel','取消报名','small danger'):''}${button('forget','忘记本机回执','small')}</div><small>每个标签页仅暂存当前回执。忘记回执后仍占位，无法在此页恢复或自行取消。代报他人请使用其他标签页。已签到或开场后请联系主办方调整。</small>`:why?`<div class="note">${why}。名额更新时会自动刷新。</div>`:joinForm()}
  </section><canvas class="art" id="poster"></canvas></div>`;
  artdesk.guest(e);
@@ -223,9 +273,11 @@ function refreshRoster(){
  if(!$('#roster'))return;
  const top=$('#rows')?.scrollTop||0,q=$('#find')?.value||'',pending=$('#pending')?.checked,active=document.activeElement===$('#find');
  $('#roster').innerHTML=roster();
+ if(!$('#find'))return;
  $('#find').value=q;$('#pending').checked=!!pending;if(active)$('#find').focus({preventScroll:true});filterList();$('#rows').scrollTop=top
 }
 function showReminder(test){
+ if(began())return;
  const message=plan(e).remind;
  $('#alerts').hidden=false;$('#alerts').innerHTML=`<strong>${test?'测试提醒':'活动提醒'}</strong><p>${esc(message)}</p>${button('dismiss','我知道了','small pad')}`;
  if(window.Notification?.permission==='granted')try{new Notification(test?'测试提醒':'活动提醒',{body:message})}catch{}
@@ -235,15 +287,19 @@ async function poll(){
  if(loading||checking)return;
  checking=true;
  try{
+ if(began()){
+  $('#alerts').hidden=true;
+  if($('#schedule')&&$('[data-do="test"]'))$('#schedule').innerHTML=scheduleInfo()
+ }
  if(guestId&&ticket){
   const old=ticket;
   try{const r=await api('/'+guestId+'/ticket/'+ticket);if(loading||ticket!==old)return;
-   const changed=!visitor||JSON.stringify(e)!==JSON.stringify(r.event)||visitor?.checked!==r.person.checked||(!$('#view [data-do=cancel]')!==!!(began()||r.person.checked));
+   const changed=!visitor||JSON.stringify(e)!==JSON.stringify(r.event)||visitor?.checked!==r.person.checked||(!$('#view [data-do=cancel]')!==!!(began()||r.person.checked))||(began()&&!!$('#view [data-do=notify]'));
    visitor=r.person;e=r.event;if(changed)guestView();
    const id=r.due?(r.test?'test':e.start+e.reminderMinutes):'';
    if(id&&id!==alertId)showReminder(r.test);
    alertId=id;
-   if($('#poll'))$('#poll').textContent='回执页自动检查中 · '+new Date().toLocaleTimeString()+'。关闭页面后请使用日历提醒。';
+   if($('#poll'))$('#poll').textContent=began()?'行前提醒已结束，签到状态自动更新。':'回执页自动检查中 · '+new Date().toLocaleTimeString()+'。关闭页面后请使用日历提醒。';
   }catch(err){
    if(ticket!==old)return;
    if([400,404,410].includes(err.status)){resetVisitor();toast('回执已失效或已撤销');view.innerHTML='<section class="card"><h2>回执已失效</h2><p>'+esc(err.message)+'</p>'+button('retry','查看活动','primary')+'</section>';return}
@@ -275,7 +331,7 @@ async function poll(){
    if($('#report'))$('#report').innerHTML=report(get('memo:'+id,{}))
   }catch(err){toast(err.message)}
  }
- if(!online&&people.length&&Date.now()>=stamp(e)-e.reminderMinutes*60000&&!finished()&&people.some(p=>!p.reminded)){
+ if(!online&&people.length&&Date.now()>=stamp(e)-e.reminderMinutes*60000&&!began()&&people.some(p=>!p.reminded)){
   people.forEach(p=>p.reminded=true);saveLocal();showReminder(false);refreshRoster()
  }
  if(!online&&tab===2&&lastState!==signupState(people.length)){lastState=signupState(people.length);refreshRoster()}
@@ -447,7 +503,7 @@ async function register(f){
 }
 
 async function action(a,id){
- if(dirty&&a==='budget'||a==='png'&&e.id&&(dirty||artdesk.unsaved()))throw Error('请先保存活动与主图，确保下载内容和报名页一致');
+ if(dirty&&a==='budget'||['png','pngPlain','inspect25'].includes(a)&&e.id&&(dirty||artdesk.unsaved()))throw Error('请先保存活动与主图，确保海报内容和报名页一致');
  switch(a){
  case 'aiGenerate':await generatePlan();break;
  case 'planReset':
@@ -469,6 +525,8 @@ async function action(a,id){
   box('从策划到复盘',`<p><b>01　活动策划</b>　修改主题后按关键词推荐形式，未匹配时默认手作，可手动更换。确认地点和日期，可填写策划要求，点「AI 生成策划案」预览并核对执行方案、预算与物料。保存后同步报名页、海报副标题和招募文案。更改设定后请重新生成。未接通 AI 时可使用基础方案。</p><p><b>02　海报文案</b>　系统按主题、集合地点识别建筑，手工指定优先。检查建筑名，可补充立面与轮廓。点「AI 生成主图」向已配置的模型请求新图。配色仅调整版面。确认主图后保存活动，同步至报名页。变更标题或地点请重新核对并生成对应主图。正式发布前请确认建筑、场地与集合安排。</p><p><b>03　报名签到</b>　打开报名页试填昵称和签到码。参与者刷新可恢复回执。主办端可暂停报名、测试提醒、按昵称筛选签到。活动后先导出小结，再清空名单。离线版仅支持本机报名与页面提醒。</p><p><b>04　活动小结</b>　签到并填写作品数、费用和匿名反馈。保存小结后清空本场报名。</p><div class="note pad">需要手机报名时，在工作台首页开启「手机扫码」，仅限可信局域网。关闭回执页后，请通过日历接收提醒。</div>`);break;
  case 'close':modal.close();break;
  case 'artCreate':await artdesk.create();break;
+ case 'artImport':artdesk.importForm();break;
+ case 'artAccept':await artdesk.accept();break;
  case 'artConfig':await artdesk.settings();break;
  case 'artAuto':artdesk.reset();break;
  case 'artBack':artdesk.restore();break;
@@ -483,7 +541,12 @@ async function action(a,id){
   else{const d={...e,style:tempStyle};if(e.id&&!artdesk.unsaved())await saveEvent(d);else e=d;render()}
   break;
  case 'zoom':if(artdesk.ready()){box('海报预览','<canvas class="art" id="zoom"></canvas>');artdesk.output($('#zoom'),tab===0?fields():e,2)}break;
- case 'png':{const c=document.createElement('canvas');artdesk.output(c,tab===0?fields():e,3);c.toBlob(b=>b?download(b,'活动海报.png'):toast('导出失败，请重试'));break}
+ case 'networkHelp':box('手机扫码报名',localGuide());break;
+ case 'networkRefresh':
+  await refreshPosterURL();
+  if(!isLAN())throw Error('手机扫码尚未开启，请在工作台选择并启用局域网地址');
+  modal.close();if(tab===1)render();toast('已更新局域网报名链接，下载前请试扫');break;
+ case 'png':case 'pngPlain':case 'inspect25':await exportPoster(a);break;
  case 'txt':download('\uFEFF'+copies().map((s,i)=>['活动招募','社群短帖','行前提醒'][i]+'\n'+s).join('\n\n')+'\n\n'+(e.aiPlan?'AI 辅助生成':'本地基础方案')+' · 发布前请核实内容','宣传与提醒.txt');break;
  case 'plan':{
   const d=fields();
@@ -503,6 +566,7 @@ async function action(a,id){
  case 'paper':download(documentHTML('单人报名表',paperForm(e)),'活动报名表.html','text/html;charset=utf-8');break;
  case 'calendar':download(calendar(e),'活动提醒.ics','text/calendar;charset=utf-8');break;
  case 'test':
+  if(began())throw Error('活动已开场，行前提醒已结束');
   if(!people.length)throw Error('请先报名再测试');
   if(online){await api('/'+e.id+'/test',{});toast('已触发测试，约 5 秒后查看报名回执页')}
   else{render()}
@@ -530,9 +594,17 @@ async function action(a,id){
  case 'resetBudget':del('rate:'+e.id);modal.close();render();$('#plan').scrollIntoView({block:'end'});break;
  case 'dismiss':$('#alerts').hidden=true;break;
  case 'notify':if(!window.Notification)throw Error('浏览器不支持通知，请使用页面提醒或日历');toast((await Notification.requestPermission())==='granted'?'通知已允许':'未开启通知，页面提醒仍然可用');break;
- case 'clear':if(confirm('清空本场所有报名信息？签到和到场统计也会清零，请先导出小结。')){
-  if(online)await api('/'+e.id+'/clear',{});people=[];if(!online)saveLocal();render();toast('已清空本场报名')
- }break;
+ case 'clear':{
+  const archive=finished();
+  if(!confirm(archive?'清理本场的昵称、签到码和回执？仅保留匿名报名、到场及提醒人数，仍可导出小结。':'活动尚未结束。继续将清空报名、签到与到场统计，回执将失效。若需保留匿名统计，请在活动结束后清理。'))break;
+  if(online){await api('/'+e.id+'/clear',{archive});await sync(e.id)}
+  else{
+   if(archive&&people.length)e.attendance={enrolled:people.length,arrived:checked(),reminded:people.filter(p=>p.reminded).length};
+   people=[];saveLocal()
+  }
+  render();toast(e.attendance?'已清理名单，匿名统计保留在活动小结中':'已清空本场报名')
+  break
+ }
  case 'check':case 'remove':{
   const p=people.find(x=>x.id===id);if(!p)throw Error('请刷新名单');
   if(a==='remove'&&!confirm('移除该报名并释放名额？'))return;
@@ -580,8 +652,16 @@ async function init(){
   }catch(err){view.innerHTML='<div class="card">'+esc(err.message)+'</div>'}
  }else{
   if(online){try{await api()}catch(err){if(err.status===403){view.innerHTML='<section class="card">管理员登录已过期。'+button('retry','重新登录','primary')+'</section>';return}if(!['localhost','127.0.0.1'].includes(location.hostname)){view.innerHTML='<div class="card">请使用本次活动的完整报名链接或二维码。</div>';return}view.innerHTML='<section class="card">无法连接主办服务，请双击桌面图标重新连接。'+button('retry','重试','primary')+'</section>';return}}
-  const id=get('current');if(id)try{await sync(id)}catch{del('current')}
-  redraw()
+  const site=(new URLSearchParams(location.search).get('site')||'').trim();
+  if(site&&site.length<=60&&!/[\x00-\x1f\x7f<>]/.test(site)){
+   e={...newDraft(),title:[...site].slice(0,23).join('')+'建筑漫步',audience:'街区文化爱好者'};
+   redraw();artdesk.setSite(site);dirty=true;
+   history.replaceState({},'',location.pathname);
+   toast('已新建地点草稿，请核对时间和名额，并填写实际集合点')
+  }else{
+   const id=get('current');if(id)try{await sync(id)}catch{del('current')}
+   redraw()
+  }
  }
  setInterval(poll,5000)
 }
@@ -663,7 +743,9 @@ const artdesk=(()=>{
    <div class="artline"><datalist id="sites24">${(window.Heritage?.catalog||[]).map(n=>'<option value="'+esc(n)+'"></option>').join('')}</datalist><input id="building" list="sites24" maxlength="60" value="${esc(brief.topic)}" autocomplete="off" placeholder="输入建筑名称" aria-describedby="artHelp">${button('artCreate','生成主图','accent')}</div>
    <div class="artextra"><button type="button" class="lite" data-do="artAuto">按主题识别</button><details ${brief.features?'open':''}><summary>补充建筑特征</summary>
    <label><textarea id="features" rows="2" maxlength="180" placeholder="选填，例如三角转角、红砖墙和拱窗">${esc(brief.features)}</textarea></label></details></div>
-   <small id="artHelp"></small><small>每次新绘用 1 张额度。预览与下载不扣额度。</small><div class="artmessage" role="status" id="artMessage"></div>
+   <small id="artHelp"></small>
+   <div class="artextra">${button('artImport','导入 AI 主图或第 22 题原画','lite')}<small>导入免费 · 新绘用 1 张额度</small></div>
+   <div class="artmessage" role="status" id="artMessage"></div>
    <div id="artActions" class="artline"></div>
   </div>`
  }
@@ -678,22 +760,25 @@ const artdesk=(()=>{
   const inferred=auto(d),manual=b.manual&&b.topic.trim()!==inferred;
   help.textContent=!b.topic.trim()?'请手动输入建筑名称。':manual?(inferred?'主题识别为「'+inferred+'」，使用上方指定建筑。':'使用上方指定建筑。'):(inferred?'已按活动主题或地点识别。':'请手动输入建筑名称。');
   const generating=b.pending&&b.creating;
-  for(const c of document.querySelectorAll('#building,#features,[data-do="artAuto"],[data-do="artConfig"],[data-do="artCreate"]'))c.disabled=b.pending;
-  const controls=document.querySelectorAll('[data-do="png"],[data-do="zoom"]');
-  for(const c of controls){if(c.tagName==='BUTTON')c.disabled=!img;c.setAttribute('aria-disabled',String(!img))}
+  for(const c of document.querySelectorAll('#building,#features,[data-do="artAuto"],[data-do="artConfig"],[data-do="artCreate"],[data-do="artImport"]'))c.disabled=b.pending;
+  const controls=document.querySelectorAll('[data-do="png"],[data-do="pngPlain"],[data-do="inspect25"],[data-do="zoom"]');
+  const ready=!!img&&valid(d);
+  for(const c of controls){if(c.tagName==='BUTTON')c.disabled=!ready;c.setAttribute('aria-disabled',String(!ready))}
+  $('#posterScope').innerHTML=posterScope();
+  $('#posterScope').classList.toggle('local-link',!!link&&!isLAN());
   $('[data-do="artCreate"]').textContent=generating?'创作中…':img?'再生成一幅':'AI 生成主图';
   actions.replaceChildren();
   msg.classList.toggle('warn',!!b.blocked);
   msg.classList.toggle('busy',!!b.pending);
   if(b.msg)msg.textContent=b.msg;
-  else if(img)msg.textContent='AI 主图'+' · '+img.building+' · '+img.style+(b.changed||!d.id?'':' · 已保存');
-  else msg.textContent=b.image?'信息已更改，请生成对应的新图。':'每次生成一幅新图，配色仅调整版面。';
+  else if(img)msg.textContent=img.building+' · '+img.style+(b.changed||!d.id?' · 主图待保存，报名页尚未更新':dirty?' · 主图已保存，活动设定待更新':' · 主图已保存');
+  else msg.textContent=b.image?'信息已更改，请重新导入或生成对应主图。':'可导入有权使用的 AI 建筑图，导出时保留 AI 标识。';
   if(b.blocked&&previous)actions.innerHTML=button('artBack','恢复上一幅','small');
   if(b.blocked&&d.posterVersion&&!previous)actions.innerHTML=button('artReload','重读已保存主图','small');
   if(img&&(b.changed||dirty))actions.innerHTML=button('artSave',d.id?'保存并更新活动':'保存活动与主图','small primary flex');
   if(!valid(d)){canvas.hidden=true;return}
   canvas.hidden=false;
-  poster(canvas,d,dirty?'':link,2,img||{status:b.pending?(generating?'正在创作建筑主图':'正在读取主图'):b.blocked?'主图尚未就绪':b.topic.trim()?'点击生成「'+b.topic.trim()+'」':'请先指定历史建筑'});
+  poster(canvas,d,!dirty&&isLAN()?link:'',2,img||{status:b.pending?(generating?'正在创作建筑主图':'正在读取主图'):b.blocked?'主图尚未就绪':b.topic.trim()?'请导入或生成主图':'请先指定历史建筑'});
  }
  function updateInput(target){
   const b=brief;
@@ -703,6 +788,44 @@ const artdesk=(()=>{
   paint(current())
  }
 
+ function setSite(site){
+  brief.topic=site;brief.manual=true;brief.msg='';paint(current(),true)
+ }
+ function importForm(){
+  if(brief.pending)return;
+  const d=current();
+  if(!valid(d))throw Error('请先填好活动主题、时间、集合地点及名额，再导入主图');
+  box('导入已有 AI 建筑图',`<p>可选择第 22 题的原画，或有权用于本场活动的 AI 建筑图。图片在本机处理，导入不消耗生图额度。</p>
+   <label>图中建筑名称<input id="importBuilding" maxlength="60" required value="${esc(brief.topic)}" placeholder="请核对实际建筑名称"></label>
+   <label class="upload24">选择 JPG、PNG 或 WebP，最多 14 MB<input type="file" accept="image/jpeg,image/png,image/webp" id="importArt"></label>
+   <label class="upload24"><input type="checkbox" id="rights24">我有权使用此图，已核对建筑外观，并同意海报标注「AI生成」。</label>
+   <small>保存后，报名页会展示压缩图。请保留原始文件与来源记录。</small>
+   <div class="row pad">${button('artAccept','导入并预览','primary')}${button('close','取消','small')}</div>`)
+ }
+ async function accept(){
+  const b=brief,d=current(),topic=$('#importBuilding').value.trim();
+  if(!topic||/[\x00-\x1f\x7f]/.test(topic))throw Error('请填写图中建筑名称');
+  const file=$('#importArt').files[0];
+  if(!file||!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size===0||file.size>14*1024*1024)throw Error('请选择有效的 JPG、PNG 或 WebP，最多 14 MB');
+  if(!$('#rights24').checked)throw Error('请先确认图像权利和建筑外观');
+  if(!valid(d))throw Error('请先补全活动设定');
+  const assigned=auto({title:topic,location:''}),inferred=auto(d);
+  if(assigned&&inferred&&assigned!==inferred&&!confirm('主题指向「'+inferred+'」，主图为「'+assigned+'」。确认用于本次活动？'))return;
+  const seq=++generation;
+  const url=await new Promise((resolve,reject)=>{
+   const reader=new FileReader();
+   reader.onload=()=>resolve(reader.result);
+   reader.onerror=()=>reject(Error('主图读取失败，请换一张图片'));
+   reader.readAsDataURL(file)
+  });
+  const image=await decode({url,building:topic,style:'AI 主图 · 本地导入',sample:false});
+  if(seq!==generation||!modal.open||b!==brief)return;
+  const w=image.img.naturalWidth,h=image.img.naturalHeight;
+  if(Math.min(w,h)<128||w*h>36000000||Math.max(w,h)/Math.min(w,h)>10)throw Error('请使用短边至少 128 像素、总像素不超过 3600 万的常规比例图片');
+  b.topic=topic;b.manual=true;b.features='';b.changed=true;b.blocked=false;b.msg='';
+  b.image={...image,signature:encode(d,b),createdFor:scopeKey(d)};
+  modal.close();paint(d,true);toast('已导入主图，保存活动后更新报名页')
+ }
  async function create(){
   const b=brief,d=current();
   if(b.pending)return;
@@ -790,10 +913,10 @@ const artdesk=(()=>{
  function clear(){bound=null;generation++}
  function restore(){brief.blocked=false;brief.msg='';paint(current())}
  function reset(){brief.manual=false;brief.features='';brief.msg='';brief.blocked=false;paint(current(),true)}
- function output(canvas,d,scale){
+ function output(canvas,d,scale,withQR=!dirty&&isLAN()){
   const img=usable(d);
-  if(!img)throw Error('请先生成与当前主题匹配的主图');
-  poster(canvas,d,dirty?'':link,scale,img)
+  if(!img)throw Error('请先导入或生成与当前主题匹配的主图');
+  poster(canvas,d,withQR&&isLAN()?link:'',scale,img)
  }
  async function guest(d){
   const canvas=$('#poster');if(!canvas)return;
@@ -811,7 +934,7 @@ const artdesk=(()=>{
   }catch{}
  }
  function ready(){return !!usable(current())}
- return {attach,form,paint,prepare,prepareFork,commit,clear,create,updateInput,restore,reset,output,guest,ready,
+ return {attach,form,paint,prepare,prepareFork,commit,clear,create,updateInput,restore,reset,output,guest,ready,importForm,accept,setSite,
   unsaved:()=>brief?.changed&&!!usable(current()),
   remove:id=>store('remove',{id}).catch(()=>{}),
   settings:()=>{if(!availability())throw Error('生图组件未载入');return Heritage.configure()}}

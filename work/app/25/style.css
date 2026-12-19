@@ -13,4 +13,25 @@
     .railfoot{display:none}
     @media(max-width:960px){#dirTop{display:none}.railfoot{display:block}.railfoot #folder{font-size:12px;min-height:34px;padding:6px 8px}.railhead{margin-right:100px}}
     @media(max-width:730px){#folder svg{display:none}.railhead{margin-right:83px}}
+.archiveSection{margin-top:30px;padding-top:24px;border-top:1px solid var(--line)}
+.archiveHead{flex-wrap:wrap}.archiveHead button{font-size:13px}
+#archiveStatus{font-size:13px;color:var(--muted)}
+#work #retryAll{color:var(--orange);font-size:13px;padding:6px 0 0;text-align:left}
+@media(max-width:850px){
+ #ledger .archiveTable tbody{grid-template-columns:minmax(0,1fr)}
+ #ledger .archiveTable td:nth-child(2)::before{content:"提供方"}
+ #ledger .archiveTable td:nth-child(3)::before{content:"凭证"}
+ #ledger .archiveTable td:nth-child(4)::before{content:"授权范围"}
+ #ledger .archiveTable td:nth-child(5)::before{content:"登记时间"}
+ #ledger .archiveTable td:nth-child(6)::before{content:none}
+ #ledger .archiveTable td:nth-child(6) button{background:var(--bg);width:100%;min-height:38px}
+ #ledger .archiveTable td[colspan]{font-size:14px;font-weight:400;text-align:center}
+ #ledger .archiveTable td[colspan]::before{content:none}
+ #ledger .archiveHead>.row{gap:6px}
+ #ledger .archiveHead button{padding:8px;font-size:12px;white-space:nowrap}
+}
+@media(max-width:400px){
+ #ledger .archiveHead>.row{width:100%}
+ #ledger .archiveHead button{flex:1}
+}
     

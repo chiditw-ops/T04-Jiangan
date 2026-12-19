@@ -1,4 +1,4 @@
-import sys,os,zipfile,io,hashlib,re,subprocess
+import sys,os,zipfile,io,hashlib,re,subprocess,json
 from pathlib import Path
 W=Path(__file__).resolve().parent
 A=W/'app'
@@ -6,7 +6,13 @@ P=Path(sys.base_prefix)
 O=W.parent/'outputs'
 O.mkdir(exist_ok=True)
 assert sys.version_info[:2]==(3,11) and os.name=='nt'
-assert len(list((A/'english').glob('*.pcm')))==100
+catalog=json.loads((A/'records.json').read_text(encoding='utf8'))
+clips={'unknown.pcm'}
+for i,site in enumerate(catalog['sites']):
+    clips.add(f'site_{i}.pcm')
+    clips.update(f'record_{i}_{j}.pcm' for j in range(len(site['facts'])))
+assert len(clips)==catalog['recordCount']+len(catalog['sites'])+1
+assert all((A/'english'/fn).stat().st_size>4096 for fn in clips)
 files={}
 for f in sorted(A.rglob('*')):
     if f.is_file() and '__pycache__' not in f.parts:

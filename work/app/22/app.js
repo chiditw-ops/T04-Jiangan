@@ -31,7 +31,7 @@ function sameArt(a,b){
  }
  return true;
 }
-const actionTargets='#form input,#form button,#details textarea,#themes button,#config,#qualityOpen,#factory,#source,#info,#back,#archiveList,#importArt,#importModel,#products button,[data-c],#bleed,#undo';
+const actionTargets='#form input,#form button,#details textarea,#themes button,#config,#qualityOpen,#factory,#source,#info,#back,#archiveList,#importArt,#importModel,#products button,[data-c],#bleed,#undo,#stationArt';
 function notice(s='',key=''){
  const box=$('#notice');box.hidden=!s;box.className=key;box.textContent=s;
 }
@@ -55,18 +55,18 @@ function render(){
  if(!state.batch){guard();return}
  let {t,j,v,b,batch}=state,g=goods[j];
  $('#chosen').textContent=t;
- $('#origin').textContent=(batch.imported?'导入 AI 原画':'AI 生成原画')+' · '+batch.items[0].code;
+ $('#origin').textContent=originText(batch.items)+' · '+batch.items[0].code;
  $('#back').hidden=!state.prev;$('#emptyStudio').hidden=true;
  document.documentElement.style.setProperty('--toteWidth',goods[1].w/360*100+'%');
  document.documentElement.style.setProperty('--cardWidth',Math.min(86,59*g.w/g.h)+'%');
  switchOn('[data-theme]',i=>themes[i]===$('#theme').value.trim());switchOn('[data-j]',i=>i===j);switchOn('[data-c]',i=>i===v);
  $('#gallery').innerHTML=batch.items.map((a,i)=>{
   const m=metrics(i,j);
-  return '<article class="card"><button class="scene" data-open="'+i+'" aria-label="放大查看'+esc(a.style)+'"><div class="paper '+['','tote','magnet'][j]+'">'+plate(t,i,j,v,b,false,true)+'</div><span class="enlarge">'+icon('expand',16)+'</span></button><div class="cardInfo"><div><b><span class="micro">0'+(i+1)+'</span>'+esc(a.style)+'</b><small>'+a.width+' × '+a.height+' px　·　有效 '+m.ppi+' PPI</small></div><button class="outline" data-open="'+i+'">查看印稿 ↗</button></div></article>'
+  return '<article class="card"><button class="scene" data-open="'+i+'" aria-label="放大查看'+esc(a.style)+'"><div class="paper '+['','tote','magnet'][j]+'">'+plate(t,i,j,v,b,false,true)+'</div><span class="enlarge">'+icon('expand',16)+'</span></button><div class="cardInfo"><div><b><span class="micro">0'+(i+1)+'</span>'+esc(a.style)+'</b><small>'+a.width+' × '+a.height+' px　·　有效 '+m.ppi+' PPI</small></div><button class="outline" data-open="'+i+'">查看印稿 ↗</button></div>'+reviewLine(a,i)+'</article>'
  }).join('');
  $('#specName').textContent=g.name+(j===1?' · 印花区':' · 正面成品');$('#size').textContent=g.w+' × '+g.h+' mm';$('#dim').textContent=dimensions(j,b).join(' × ')+' mm';$('#method').textContent=g.desc;
  $('#status').textContent=v?'全图留边，原画完整保留。':'满版模式居中裁切，请检查建筑边缘。';
- renderQuality();
+ reviewSummary();renderQuality();
  guard();
 }
 async function verify(group,reload=false){
@@ -91,7 +91,7 @@ async function verify(group,reload=false){
   const pixels=thumb(im);
   if((!reload&&seen.has(code))||items.some(a=>a.code===code||sameArt(a.pixels,pixels))||(!reload&&Array.from(thumbnails.values()).some(prev=>sameArt(prev,pixels))))throw Error('返回了重复图案，本次没有替换原稿。请检查模型是否支持随机出图。');
   const clean=s=>String(s??'').replace(/[\x00-\x1F]/g,' ').trim();
-  items.push({url,code,width,height,pixels,art:clean(item.art),sha,building:clean(item.building),features:clean(item.features),style:clean(item.style)||('原画 '+'ABC'[items.length]),id:clean(item.id)||code,seed:clean(item.seed),model:clean(item.model)||'未记录'});
+  items.push({url,code,origin:['model','station','imported'].includes(item.origin)?item.origin:'model',width,height,pixels,art:clean(item.art),sha,building:clean(item.building),features:clean(item.features),style:clean(item.style)||('原画 '+'ABC'[items.length]),id:clean(item.id)||code,seed:clean(item.seed),model:clean(item.model)||'未记录'});
  }
  return items;
 }
@@ -99,12 +99,19 @@ function putBatch(b){
  if(!b)return;
  if(state.batch&&state.batch!==b)state.prev=state.batch;
  state.batch=b;state.failed=false;state.t=b.t;
- b.items.forEach(a=>{seen.add(a.code);thumbnails.set(a.code,a.pixels)});
+ b.items.forEach(a=>{a.review=reviewState(a,b.t,a.review);seen.add(a.code);thumbnails.set(a.code,a.pixels)});
  $('#theme').value=b.t;$('#features').value=b.note;
  notice();render();
 }
 async function init(){
  prepareJob();lock(true);
+ $('#stationArt').onclick=stationDraft;
+ const site=new URLSearchParams(location.search).get('site');
+ if(!state.batch&&site&&window.Heritage?.catalog?.includes(site)&&!$('#theme').value.trim()){
+  $('#theme').value=site;
+  switchOn('[data-theme]',i=>themes[i]===site);
+  notice('已从讲解页带入「'+site+'」。请确认主题后再选择制图方式。');
+ }
  $('#buildingList').innerHTML=(window.Heritage?.catalog||[]).map(t=>'<option value="'+esc(t)+'"></option>').join('');
  lock(false);
 }
@@ -135,18 +142,18 @@ $('#form').onsubmit=async e=>{
 $('#bleed').onchange=e=>{state.b=+e.target.value;render()};
 function proof(i=state.i){
  state.i=i;let {t,j,v,b,batch}=state,g=goods[j],a=batch.items[i],m=metrics(i,j);
- dialog('印刷校样 · '+esc(t),'<div class="proofStage"><div><div class="canvas"><div class="sheet" style="--ratio:'+((g.w+2*b)/(g.h+2*b))+'">'+plate(t,i,j,v,b,true)+'</div></div><div class="guide"><em>粉色实线</em> 为成品裁切边　<i>蓝色虚线</i> 为 4 mm 安全区<br>导出不带辅助线，右下角的“AI生成”会保留。</div></div><div><div class="zoomTags">'+batch.items.map((it,k)=>'<button data-open="'+k+'" class="'+(k===i?'active':'')+'">'+esc(it.style)+'</button>').join('')+'</div><h3>'+esc(a.style)+' / '+g.name+'</h3><div class="brief">'+g.desc+'<br>成品'+(j===1?'印花':'')+'　'+g.w+' × '+g.h+' mm　·　出血 '+b+' mm<br>画布　'+dimensions(j,b).join(' × ')+' mm<br>原画　'+a.width+' × '+a.height+' px　·　<b class="'+(m.ppi<state.target?'error':'')+'">'+m.ppi+' PPI</b><br>'+(v?'全图留边 · '+mmPair(m):'满版裁后约减去原画面积 '+m.trim+'%')+'<br>印厂目标　'+state.target+' PPI'+(m.limited?' · 已按原画像素缩小图案':'')+(m.small?' · 图案偏小，请复核':'')+'<br>打样 PDF　'+pixels(j,b).join(' × ')+' px</div><div class="zoomTags">'+goods.map((g,k)=>'<button data-proof="'+k+'" class="'+(k===j?'active':'')+'">'+g.name+'</button>').join('')+'</div><div class="buttons"><button data-png class="outline">净图 PNG</button><button data-svg class="outline">SVG</button><button data-pdf class="primary">打样 PDF</button></div><p id="pdfStatus"><small>SVG 内嵌位图。PDF 输出为 300 dpi，实际细节以原画 PPI 为准。净图不含出血。</small></p></div></div>')
+ dialog('印刷校样 · '+esc(t),'<div class="proofStage"><div><div class="canvas"><div class="sheet" style="--ratio:'+((g.w+2*b)/(g.h+2*b))+'">'+plate(t,i,j,v,b,true)+'</div></div><div class="guide"><em>粉色实线</em> 为成品裁切边　<i>蓝色虚线</i> 为 4 mm 安全区<br>导出不带辅助线，右下角的“AI生成”会保留。</div></div><div><div class="zoomTags">'+batch.items.map((it,k)=>'<button data-open="'+k+'" class="'+(k===i?'active':'')+'">'+esc(it.style)+'</button>').join('')+'</div><h3>'+esc(a.style)+' / '+g.name+'</h3><div class="brief">'+g.desc+'<br>成品'+(j===1?'印花':'')+'　'+g.w+' × '+g.h+' mm　·　出血 '+b+' mm<br>画布　'+dimensions(j,b).join(' × ')+' mm<br>原画　'+a.width+' × '+a.height+' px　·　<b class="'+(m.ppi<state.target?'error':'')+'">'+m.ppi+' PPI</b><br>'+(v?'全图留边 · '+mmPair(m):'满版裁后约减去原画面积 '+m.trim+'%')+'<br>印厂目标　'+state.target+' PPI'+(m.limited?' · 已按原画像素缩小图案':'')+(m.small?' · 图案偏小，请复核':'')+'<br>打样 PDF　'+pixels(j,b).join(' × ')+' px</div><div class="zoomTags">'+goods.map((g,k)=>'<button data-proof="'+k+'" class="'+(k===j?'active':'')+'">'+g.name+'</button>').join('')+'</div><div class="buttons"><button data-png class="outline">净图 PNG</button><button data-svg class="outline">SVG</button><button data-pdf class="primary">打样 PDF</button><button class="outline" data-review="'+i+'">'+reviewNames[a.review.status]+' · 原貌</button><button class="outline" data-transfer>送到标识自查 ↗</button></div><p id="pdfStatus"><small>SVG 内嵌位图。PDF 输出为 300 dpi，实际细节以原画 PPI 为准。净图不含出血。</small></p></div></div>')
 }
 $('#proof').onclick=()=>{if(currentJob())proof()};
 $('#source').onclick=()=>{
  if(!currentJob())return;
  let {t,batch}=state;
- dialog('素材来源 · '+esc(t),'<p>'+(batch.imported?'当前展示用户导入的 AI 原画。':'当前展示本次生成的 AI 原画。')+'每幅原画分别用于三款产品，右下角标识由路径字形生成。请在授权范围内使用。</p><table><tr><th>建筑与图案</th><th>模型与编号</th><th>画面线索</th></tr>'+batch.items.map((a,i)=>'<tr><td>'+esc(a.building||t)+'<br>'+esc(a.style)+'</td><td>'+esc(a.model)+'<br>'+a.code+'</td><td>'+esc(a.features||batch.note||'以建筑名为主题')+(a.art?'<br><small>'+esc(a.art)+'</small>':'')+'</td></tr>').join('')+'</table><p>图像为艺术创作，建筑细节请比照现场。印刷前请检查生成模型条款、商标及图案权利。</p><div class="buttons"><button class="primary" data-csv>'+icon('download')+' 导出 9 项来源表 CSV</button></div>');
+ dialog('素材来源 · '+esc(t),'<p>'+esc(originText(batch.items))+'。'+'每幅原画分别用于三款产品，右下角标识由路径字形生成。请在授权范围内使用。</p><table><tr><th>建筑与图案</th><th>来源与编号</th><th>画面线索</th></tr>'+batch.items.map((a,i)=>'<tr><td>'+esc(a.building||t)+'<br>'+esc(a.style)+'</td><td>'+esc(originNames[a.origin])+'<br>'+esc(a.model)+'<br>'+a.code+'</td><td>'+esc(a.features||batch.note||'以建筑名为主题')+(a.art?'<br><small>'+esc(a.art)+'</small>':'')+'<br><b>'+reviewNames[a.review.status]+'</b>　'+esc(a.review.source||'尚未填写依据')+'</td></tr>').join('')+'</table><p>图像为艺术创作，建筑细节请比照现场。印刷前请检查生成模型条款、商标及图案权利。</p><div class="buttons"><button class="primary" data-csv>'+icon('download')+' 导出 9 项来源表 CSV</button></div>');
 };
 $('#info').onclick=()=>currentJob()&&dialog('打样指南','<div class="checktext">'+esc(manual(state.t,state.v,state.b))+'</div><div class="buttons"><button class="outline" data-guide>下载指南</button></div>');
 $('#all').onclick=async()=>{
  let {t,v,b}=state,out=$('#all'),old=out.innerHTML;
- if(!checkJob())return;
+ if(!checkJob()||!canPrint(state.batch.items))return;
  lock(true);
  try{
   let entries=[];
@@ -156,8 +163,10 @@ $('#all').onclick=async()=>{
    entries.push(['SVG/'+stem+'.svg',svg]);
    const pdf=await outputPDF(svg,j,b);entries.push(['PDF/'+stem+'.pdf',new Uint8Array(await pdf.arrayBuffer())]);
   }
+  await includeStationSources(entries,state.batch.items);
+  entries.push(['原貌核对记录.json',JSON.stringify(state.batch.items.map(reviewEvidence),null,2)]);
   entries.push(['素材来源表.csv',csv(t,v,b)],['打样指南.txt','\uFEFF'+manual(t,v,b)],['订单参数.json',jsonJob()],['制版预检.txt','\uFEFF'+report()]);
-  save('巷印_'+safeName(t)+'_'+state.batch.items[0].code+'_九款印刷稿.zip',zip(entries),'application/zip');toast('已打包 9 款 SVG、PDF 和素材来源表');
+  save('巷印_'+safeName(t)+'_'+state.batch.items[0].code+(state.batch.items.every(a=>a.review.status==='pass')?'_九款印刷稿.zip':'_九款待核校样.zip'),zip(entries),'application/zip');toast('已打包 9 款 SVG、PDF 和素材来源表');
  }catch(e){toast('批量生成失败，可在印刷校样中逐件下载')}
  finally{out.innerHTML=old;lock(false)}
 };
@@ -169,11 +178,14 @@ document.addEventListener('click',async e=>{
  }
  if('j' in d){state.j=+d.j;render()}
  if('c' in d){state.v=+d.c;render()}
+ if('review' in d&&currentJob())return reviewDialog(+d.review);
+ if('change' in d&&currentJob())return replaceDialog(+d.change);
+ if('transfer' in d&&currentJob())return sendPrint(i,j);
  if('open' in d&&currentJob())proof(+d.open);
  if('proof' in d){state.j=+d.proof;render();proof()}
  if('guide' in d)save('巷印_'+safeName(t)+'_打样指南.txt','\uFEFF'+manual(t,v,b),'text/plain');
  if('csv' in d)save('巷印_'+safeName(t)+'_素材来源表.csv',csv(t,v,b),'text/csv');
- if(('svg' in d||'pdf' in d||'png' in d)&&!confirmRisk([metrics(i,j)]))return;
+ if(('svg' in d||'pdf' in d||'png' in d)&&(!currentJob()||!canPrint([state.batch.items[i]])||!confirmRisk([metrics(i,j)])))return;
  if('svg' in d)save(fileName(t,i,j,v,b)+'.svg',plate(t,i,j,v,b),'image/svg+xml');
  if('pdf' in d||'png' in d){
   let msg=$('#pdfStatus');msg.textContent='正在生成…';
@@ -186,5 +198,24 @@ document.addEventListener('click',async e=>{
   finally{$('#dBody').inert=false;lock(false)}
  }
 });
+async function sendPrint(i,j){
+ const a=state.batch.items[i],{t,v,b}=state;
+ if(a.review.status!=='pass'){
+  reviewDialog(i);
+  $('#revError').textContent='原貌与来源核对通过后，才可以送到标识自查。';
+  return;
+ }
+ if(!confirmRisk([metrics(i,j)]))return;
+ const msg=$('#pdfStatus');
+ lock(true);$('#dBody').inert=true;
+ try{
+  if(typeof window.JAReview?.send!=='function')throw Error('尚未连接标识自查，请重新启动工作台，或下载净图后手动导入。');
+  msg.textContent='正在准备含 AI 标识的净图…';
+  const blob=await imagePNG(i,j,true);
+  await window.JAReview.send(blob,fileName(t,i,j,v,b)+'_净图.png',t);
+  msg.textContent='已送到标识自查。';
+ }catch(err){msg.textContent=err.message||'无法传送，请先下载净图。'}
+ finally{$('#dBody').inert=false;lock(false)}
+}
 init();
 

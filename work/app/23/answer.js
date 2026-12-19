@@ -31,7 +31,7 @@ south space square staircase staircases stairs stairway stairways stand start st
 status steps still stood stop storey storeys stories story street style suffered supervise
 supervised survive survived symbol symbolize take tall tell that the their then there these they
 this those timber to today together took total tower towers transportation true upper use used
-uses vacated visible visit wall walls was were west what when where which who why win withdrawal
+uses vacated visible visit visitors served serve line railway combines combined influences styles towers completed completion blocks divided big little da xiao wall walls was were west what when where which who why win withdrawal
 withdrawn wood wooden work worked write wrote year years you`.split(/\s+/));
 const guideRecordWords = sites.map(s=>new Set(s.facts.flatMap(f=>
   f.t[1].toLowerCase().match(/[a-z]+/g)||[])));
@@ -112,6 +112,7 @@ function parseAsk(q,current=0,lang=0){
    return primary('level');
  }
  if(current===0){
+  if(/大巴公|小巴公|大小巴公|两个巴公|两座公寓|larger|smaller|twoblocks|twoapartments|twohalves|dabagong|xiaobagong/.test(full)&&/为什么|为何|叫|由来|区别|得名|名字|分别是|分成|区分|各住|住哪|who|why|name|difference|divided|blocks/.test(full))return primary('pairOrigin');
   if(/最初|原来|初建|原本|建成时|original/.test(z)&&/套|分隔|apartments/.test(z))return primary('apartments');
   if(/楼梯|台阶|stair/.test(z)){
     if(/台阶|多少级|多高|谁修|谁做|哪年造|多少阶|steps|howtall|whobuilt|howhigh|whomade/.test(z))return unknown();
@@ -148,6 +149,7 @@ function parseAsk(q,current=0,lang=0){
   if(/决议|决定|议题|讨论|会议内容|谁召开|谁开会|为何得名|名字来历|来由|agenda|decide|policy|convene/.test(z))return primary('event');
  }
  if(current===2){
+  if(/展出什么|有什么可看|能看到什么|能看什么|看什么|陈列什么|展示什么|whatcan(?:visitors|i|we|you)see|ondisplay|whatisdisplayed/.test(z))return primary('look');
   // Here construction can refer to the railway project, rather than to
   // construction of the residence (whose date is not in these sources).
   if(/铁路|铁道|railway|railroad/.test(z)){
@@ -161,6 +163,7 @@ function parseAsk(q,current=0,lang=0){
   if(/居住|起居|住了多久|什么时间住|住到|在哪段时间|哪几年住|railway|railroad/.test(z)&&!/面积|建筑|为何|为什么/.test(z))return primary('live');
  }
  if(current===3){
+  if(/办公地点|哪些机构|什么机构|谁在.{0,5}办公|机关用途|政治局常委|中央秘书厅|(?:以前|过去|当年|原来|曾经).{0,8}(?:做什么|什么地方|干什么|做啥|用途)|usedfor|workedhere|whatwas|whoseoffice/.test(z))return primary('officeUse');
   if(/几座|哪几栋|几栋|几幢|包括哪些|由哪|howmanybuildings|howmanyhistoricbuildings/.test(z))return primary('form');
   if(/称|代号|61号|六十一号|代名/.test(z))return primary('name');
  }
@@ -170,17 +173,25 @@ function parseAsk(q,current=0,lang=0){
   if(/烟囱|chimneys?/.test(z))return /烟囱.*(?:多高|材料|砖|谁|年份|尺寸|位置)|height|madeof/.test(z)?unknown():primary('form');
  }
  if(current===6){
+  if(/站房|塔堡|拱窗|stationbuilding|towers|semicircular/.test(z)&&!/设计者|建筑师|谁设计|材料|造价|高度|尺寸|cost|architect|designed|height|material/.test(z))return primary('stationHall');
+  if(/铁路|铁路线|哪条线|哪一条线|railway|railroad|whichline|whatline/.test(z)&&/哪|什么|全线通车|京汉|which|what|serve|terminus|jinghan/.test(z)&&!/长度|车速|用时|设计|造价|长多少|kilomet|speed|cost|long|designer/.test(z))return primary('railLine');
   if(/何时启用|启用|开始使用|投入运营|投入使用|投入运行|开始运营|开始营运|建成通车|通车时间|开始通车|通车日期|beginservice|openforservice|beganoperation/.test(z)&&!/停止|停用|停运|停驶|停业/.test(z))return primary('opening');
   if(/始建|开工|哪年建的|哪年建造|建于|什么时候建|built|construction/.test(z))return primary('groundbreaking');
   if(/哪两条路|哪两条街|交口|哪条大道|whichroads|whichstreets|intersection/.test(z))return primary('addr');
  }
- if(current===7&&/建筑师|设计师|哪位设计|设计者|architect(?!ur)/.test(z))return primary('design');
+ if(current===7){
+   if(/图书馆|library/.test(z)&&/迁|开放|开馆|move|open/.test(z))return primary('library');
+   if(/竣工|落成|完工|建成|completed|finished|completion/.test(z)&&when.test(z))return primary('completion');
+   if(/建筑师|设计师|哪位设计|设计者|architect(?!ur)/.test(z))return primary('design');
+ }
  if(current===8){
+   if(/风格|样式|建筑元素|融合|哥特|希腊|伊斯兰|缅甸|玫瑰花窗|柱头|style|influences|gothic|greek|islamic/.test(z)&&!/建筑师|设计师|谁设计|designer|whodesigned/.test(z))return primary('styleMix');
    if(/题写|题名|寺名|题字|谁题|inscription|inscribed/.test(z))return primary('title');
    if(/佛塔|塔尖|塔的|塔身|塔具体|塔是|pagoda|tower/.test(z)&&/什么材料|材质|用什么|谁建|谁设计|高度|多高|高多少|多大|height|madeof|material/.test(z))return unknown();
    if(/塔|pagoda|tower/.test(z)&&/为什么|象征|原因|寓意|why|symbol/.test(z))return primary('meaning');
  }
  if(current===9){
+   if(/哪些人|哪些历史人物|哪些人物|谁在这里工作|whoworked|whichpeople/.test(z))return primary('event','director');
    if(/轰炸|炸毁|被毁|损毁|遭炸|被炸|空袭|重建|修复|修缮|修葺|重修|修好|bomb|destroy|destruction|damage|rebuild|rebuilt|restor|repair/.test(z)){
      if(/多少|谁|哪国|死伤|经过|部队|方式|几次|飞机|何人|who|whichcountry|howmany|howmuch|casualt|whydid/.test(z))return unknown();
      return primary('restore');

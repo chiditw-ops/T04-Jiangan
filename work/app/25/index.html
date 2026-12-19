@@ -17,7 +17,7 @@
   <div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><rect x="3" y="3" width="34" height="34" rx="9"/><path d="M11 18V11H29V18M10 24l7 6 13-14"/></svg>墨鉴<span>25</span></div>
   <nav><button class="on" id="workspace" data-icon="scan">图片自查</button><button id="register" data-icon="ledger">来源台账</button></nav>
   <button type="button" id="modeSwitch" aria-label="切换至深色模式"><svg aria-hidden="true" viewBox="0 0 24 24"><path class="moon" d="M21 13A9.2 9.2 0 0 1 11 3a9.1 9.1 0 1 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg><span>深色</span></button><button class="quiet" id="help" data-icon="info" aria-label="使用说明"><span>使用说明</span></button>
-  <button class="primary" id="csv" data-icon="download">导出登记表</button>
+  <button class="primary" id="csv" data-icon="download" title="导出当前队列登记表">队列 CSV</button>
 </header>
 <main id="work">
 <aside>
@@ -44,7 +44,7 @@
     <div class="row"><button id="zoomout" data-icon="minus" aria-label="缩小"></button><button id="fit" title="适应窗口">适应</button><button id="zoomin" data-icon="add" aria-label="放大"></button>
     <button id="expand" data-icon="expand" aria-label="切换大图模式"></button></div>
   </div>
-  <div class="batch"><div class="row"><b>批量检查</b><span id="total"></span></div><div class="meter"><div id="line"></div></div><div id="stats"></div></div>
+  <div class="batch"><div class="row"><b>批量检查</b><span id="total"></span></div><div class="meter"><div id="line"></div></div><div id="stats"></div><button id="retryAll" class="link" hidden>重试未完成项</button></div>
 </section>
 <section class="inspect">
   <div class="brief"><div class="eyebrow">INSPECTOR</div><div class="row"><h2>标识与版权自查</h2><span id="mode"></span></div></div>
@@ -53,7 +53,7 @@
 </section>
 </main>
 <main id="ledger" hidden>
-<div class="row"><div><div class="eyebrow">SOURCE REGISTER</div><h1>素材来源台账</h1></div><button class="outline" data-icon="download" id="json">导出 JSON</button></div>
+<div class="row"><div><div class="eyebrow">SOURCE REGISTER</div><h1>当前队列台账</h1></div><button class="outline" data-icon="download" id="json">队列 JSON</button></div>
 <div class="ledgerbar">
 <input id="search" type="search" placeholder="搜索文件、作者、指纹或凭证" aria-label="搜索台账">
 <select id="ledgerScope" aria-label="筛选台账"><option value="all">全部记录</option><option value="urgent">尚有风险</option><option value="todo">来源待登记</option><option value="commercial">拟商用</option><option value="duplicate">相同原图</option><option value="ok">已完成自查</option></select>
@@ -61,7 +61,13 @@
 <button class="outline" id="extract">导出筛选结果</button>
 </div><p id="summary" role="status"></p><div id="restoreNote" role="status" hidden></div>
 <div style="overflow:auto"><table><thead><tr><th>作品 / SHA-256 前缀</th><th>显式检查</th><th>原始隐式标识</th><th>来源与作者</th><th>授权范围</th><th>自查事项</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
-<h2>本机登记库 · 最近 500 条</h2><div style="overflow:auto"><table><thead><tr><th>作品 / 指纹</th><th>提供方</th><th>凭证</th><th>授权范围</th><th>登记时间</th><th></th></tr></thead><tbody id="historyRows"></tbody></table></div><p>右上角导出全量 CSV 或 JSON，筛选结果单独导出 CSV。先导入图片再恢复 JSON，按 SHA-256 匹配，保存的登记存入主机，原图不入库。台账含凭证及作者信息，请妥善保管。文件指纹不能证明权属。</p>
+<section class="archiveSection" aria-labelledby="historyTitle">
+<div class="row archiveHead"><h2 id="historyTitle">本机登记库</h2>
+<div class="row"><button type="button" class="outline" id="archiveCSV" data-icon="download">整库 CSV</button><button type="button" class="outline" id="archiveJSON" data-icon="download">整库 JSON</button></div></div>
+<p id="archiveStatus" role="status">列表显示最近 500 条。整库导出包含全部已保存登记，不受当前队列与筛选条件影响。</p>
+<div style="overflow:auto"><table class="archiveTable"><thead><tr><th>作品 / 指纹</th><th>提供方</th><th>凭证</th><th>授权范围</th><th>登记时间</th><th>操作</th></tr></thead><tbody id="historyRows"></tbody></table></div>
+<p>上方的队列导出仅包含当前图片。按原图恢复 JSON 前先导入图片，系统会按 SHA-256 匹配登记，原图不会写入数据库。导出的文件含作者和凭证信息，请妥善保管。文件指纹不能证明权属。</p>
+</section>
 </main>
 <dialog id="guide">
 <div class="row"><h2>墨鉴 · 使用说明</h2><button data-icon="close" id="dismiss" aria-label="关闭"></button></div>

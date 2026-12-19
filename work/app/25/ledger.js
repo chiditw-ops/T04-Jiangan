@@ -31,14 +31,15 @@ function parseRegistration(row){
 }
 async function restoreFile(file){
  if(!file||!items.length)return;
- if(file.size>6*1024*1024)throw Error('台账超过 6 MB，请分批处理');
+ if(file.size>64*1024*1024)throw Error('台账超过 64 MB，请分批处理');
  const v=version;
  let rows;
  try{rows=JSON.parse(await file.text())}catch{throw Error('JSON 文件损坏或格式不符')}
  if(v!==version)return;
- if(!Array.isArray(rows)||rows.length>500||!rows.length)throw Error('仅支持 1–500 行墨鉴 JSON 台账');
- const seen=new Map(),conflict=new Set();let invalid=0;
+ if(!Array.isArray(rows)||rows.length>100000||!rows.length)throw Error('仅支持 1–100000 行墨鉴 JSON 台账');
+ const seen=new Map(),conflict=new Set(),needed=new Set(items.map(r=>r.hash));let invalid=0;
  for(const row of rows){
+  if(typeof row?.['原图SHA256']==='string'&&!needed.has(row['原图SHA256'].toLowerCase()))continue;
   const data=parseRegistration(row);if(!data){invalid++;continue}
   const id=row['原图SHA256'].toLowerCase();
   if(seen.has(id)&&JSON.stringify(seen.get(id))!==JSON.stringify(data))conflict.add(id);

@@ -79,7 +79,7 @@ function plate(topic,i,j,v=state.v,mm=state.b,guides=false,cut=false){
  art+='<image x="'+num(x*U)+'" y="'+num(y*U)+'" width="'+num(iw*U)+'" height="'+num(ih*U)+'" preserveAspectRatio="none" xlink:href="'+a.url+'"/>';
  art+='<g aria-label="AI生成">'+R(X-offset-BW,Y-offset-BH,BW,BH,ink,S*.16)+AI(X-offset-BW/2,Y-offset-BH/2-S/2,S,cream)+'</g>';
  if(guides)art+='<g stroke-width="'+(Math.min(w,h)*.42)+'" fill="none"><rect x="'+M+'" y="'+M+'" width="'+(X-2*M)+'" height="'+(Y-2*M)+'" stroke="#46ccee" stroke-dasharray="95 72"/><rect width="'+X+'" height="'+Y+'" stroke="#fd4586"/></g>';
- const meta=[topic,a.building,a.style,a.model,a.id,'AI生成',goods[j].name,w+' × '+h+' mm','单边出血 '+b+' mm',v?'全图留边':'满版'].map(esc).join(' · ');
+ const meta=[topic,a.building,a.style,originNames[a.origin],a.model,a.id,'AI生成',goods[j].name,w+' × '+h+' mm','单边出血 '+b+' mm',v?'全图留边':'满版',reviewNames[a.review.status],a.review.source,a.sha].map(esc).join(' · ');
  return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:dc="http://purl.org/dc/elements/1.1/" width="'+(w+2*b)+'mm" height="'+(h+2*b)+'mm" viewBox="'+[-U*b,-U*b,W,H].join(' ')+'" overflow="hidden" stroke-linejoin="round" stroke-linecap="round"><title>'+esc(topic)+' · '+esc(a.style)+' / '+goods[j].name+' · AI生成</title><metadata><dc:description>'+meta+'</dc:description></metadata>'+art+'</svg>';
 }
 

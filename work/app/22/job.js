@@ -7,7 +7,7 @@ function currentJob(){
  if(!draftDiff()&&!state.failed)return true;
  $('#theme').focus();toast('请先完成新图生成，或恢复正在展示的稿件');return false;
 }
-function readJob(){return {version:'LP-3',theme:state.t,layout:state.v,bleed:state.b,target:state.target,adapt:state.adapt,sizes:goods.map(g=>[g.w,g.h]),artIds:state.batch.items.map(a=>a.code)}}
+function readJob(){return {version:'LP-3',theme:state.t,layout:state.v,bleed:state.b,target:state.target,adapt:state.adapt,sizes:goods.map(g=>[g.w,g.h]),artIds:state.batch.items.map(a=>a.code),reviews:state.batch.items.map(a=>({sha256:a.sha,status:a.review.status,when:a.review.when,source:a.review.source,origin:originNames[a.origin]}))}}
 function jsonJob(){return JSON.stringify(readJob(),null,2)}
 function jobError(a){
  if(!a||!['LP-2','LP-3'].includes(a.version)||typeof a.theme!=='string'||!a.theme.trim()||a.theme.length>60||a.theme.trim()!==a.theme||/[\x00-\x1f]/.test(a.theme)||![2,3,5].includes(a.bleed))return '订单参数不符合当前版本，请使用巷印导出的 JSON。';
@@ -34,7 +34,7 @@ function preflight(){
  }
  return '';
 }
-function report(){return ['巷印  /  制版预检','主题　'+state.t+'　·　'+(state.v?'全图留边':'满版'),'本次输出　9 款内嵌原画 SVG 与 9 款打样 PDF','校验项目　订单范围、SVG 解析、毫米画布、内嵌图片、辅助线、路径标识。','印厂目标 '+state.target+' PPI　'+(state.v&&state.adapt?'已按像素适配画面，保留订单净尺寸。':'原比例铺放，请人工确认清晰度和裁切。')+'PDF 为 300 dpi 输出画布。下列 PPI 按原画像素和实际放置宽度计算，画布像素不代表原画细节。','',...goods.flatMap((g,j)=>[g.name+'　净尺寸 '+g.w+' × '+g.h+' mm　画布 '+dimensions(j,state.b).join(' × ')+' mm　输出 '+pixels(j,state.b).join(' × ')+' px',...state.batch.items.map((a,i)=>{const m=metrics(i,j);return 'ABC'[i]+(j+1)+'　'+a.style+'　'+a.width+' × '+a.height+' px　原画置入 '+mmPair(m)+'　有效 '+m.ppi+' PPI'+(m.ppi<state.target?'（低于目标，请调整）':'（达到目标）')+(m.small?'　图案短边不足 30 mm，请复核实样':'')+(m.limited?'　已按像素缩小图案':'')+(m.trim?'　净裁后约减去原画面积 '+m.trim+'%':'')}),'']),'请由印厂复核 4 mm 安全区、线宽、尺寸、面料、刀模、ICC 色彩与实样。'].join('\r\n')}
+function report(){return ['巷印  /  制版预检','主题　'+state.t+'　·　'+(state.v?'全图留边':'满版'),'本次输出　9 款内嵌原画 SVG 与 9 款打样 PDF','校验项目　订单范围、SVG 解析、毫米画布、内嵌图片、辅助线、路径标识。','印厂目标 '+state.target+' PPI　'+(state.v&&state.adapt?'已按像素适配画面，保留订单净尺寸。':'原比例铺放，请人工确认清晰度和裁切。')+'PDF 为 300 dpi 输出画布。下列 PPI 按原画像素和实际放置宽度计算，画布像素不代表原画细节。','',...goods.flatMap((g,j)=>[g.name+'　净尺寸 '+g.w+' × '+g.h+' mm　画布 '+dimensions(j,state.b).join(' × ')+' mm　输出 '+pixels(j,state.b).join(' × ')+' px',...state.batch.items.map((a,i)=>{const m=metrics(i,j);return 'ABC'[i]+(j+1)+'　'+a.style+'　'+a.width+' × '+a.height+' px　原画置入 '+mmPair(m)+'　有效 '+m.ppi+' PPI'+(m.ppi<state.target?'（低于目标，请调整）':'（达到目标）')+(m.small?'　图案短边不足 30 mm，请复核实样':'')+(m.limited?'　已按像素缩小图案':'')+(m.trim?'　净裁后约减去原画面积 '+m.trim+'%':'')}),'']),'建筑原貌与来源（人工）',...state.batch.items.map((a,i)=>'ABC'[i]+'　'+a.style+'　'+reviewNames[a.review.status]+'　'+(a.review.source||'未填依据')),'详见原貌核对记录和素材来源表，待核校样请勿投产。','','请由印厂复核 4 mm 安全区、线宽、尺寸、面料、刀模、ICC 色彩与实样。'].join('\r\n')}
 function checkJob(){
  if(!currentJob())return false;
  const err=preflight();if(err){toast(err);return false}
@@ -100,10 +100,10 @@ function editJob(){
  $('#jobForm').oninput=e=>{if(e.target.type==='number')refresh()};
  $('#jobImport').onclick=()=>$('#jobFile').click();
  $('#jobFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;e.target.value='';try{
- if(file.size>8192)throw Error();const obj=JSON.parse(await file.text()),err=jobError(obj);if(err){$('#jobErr').textContent=err;return}
+ if(file.size>32768)throw Error();const obj=JSON.parse(await file.text()),err=jobError(obj);if(err){$('#jobErr').textContent=err;return}
  if((obj.theme!==state.t||Array.isArray(obj.artIds)&&obj.artIds.join(',')!==state.batch.items.map(a=>a.code).join(','))&&!confirm('原单主题为“'+obj.theme+'”。图案指纹或主题不同。仅套用尺寸、出血、精度与构图，保留当前原画“'+state.t+'”吗？'))return;
  a={...readJob(),bleed:obj.bleed,layout:obj.layout??state.v,sizes:obj.sizes,target:obj.target??300,adapt:obj.adapt??true};fill(a.sizes);
- }catch{$('#jobErr').textContent='无法读取此文件，请选择巷印订单 JSON（不超过 8 KB）。'}};
+ }catch{$('#jobErr').textContent='无法读取此文件，请选择巷印订单 JSON（不超过 32 KB）。'}};
  $('#jobSave').onclick=()=>{if(refresh())save('巷印_'+safeName(a.theme)+'_订单参数.json',JSON.stringify(a,null,2),'application/json')};
  $('#jobForm').onsubmit=e=>{e.preventDefault();if(!refresh())return;
  a.sizes.forEach(([w,h],j)=>{goods[j].w=w;goods[j].h=h});

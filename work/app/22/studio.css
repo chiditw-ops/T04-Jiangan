@@ -74,3 +74,33 @@ body{background:#f8f7f0}
 .qa-head,.qa-modes,.qa-head label,.qa-modes label{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.qa-head label,.qa-modes label{font-size:14px;color:var(--ink);border:0;padding:0;gap:6px}.qa-modes label{cursor:pointer;padding:9px;border:1px solid #ccd6c8;border-radius:8px}.qa-modes label:has(:checked){background:#e0ebe3;border-color:#518576}.qa-head span{font-size:13px;color:var(--muted)}.qa-head input{width:88px;font-size:17px;border:1px solid #adbbaf;border-radius:6px;padding:6px;text-align:center}.qa-head input:focus{outline:2px solid var(--ink)}.qa-modes{margin-top:16px}.qa-modes input{width:auto;margin:0;accent-color:#255e53}.qa-pass{color:#205b40;font-weight:600}.qgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.qgrid section{background:#fffefb;border:1px solid #d4ddd2;padding:12px;border-radius:10px}.qgrid h3{font-size:14px;margin:2px 0 12px}.qgrid section>div{display:grid;grid-template-columns:1fr auto;gap:4px 6px;font-size:13px;padding:9px 0;border-top:1px solid var(--edge);overflow-wrap:anywhere}.qgrid small{grid-column:1/-1}.qgrid strong{font:600 13px/1.55 Arial}#dBody p.error{color:#a72c10}
 @media(max-width:830px){.qgrid{grid-template-columns:1fr}.qgrid section>div{grid-template-columns:1fr auto auto;align-items:center}.qgrid small{grid-column:2;grid-row:1}.qgrid strong{grid-column:3}}
 @media(max-width:600px){.qgrid section>div{grid-template-columns:1fr auto;padding:6px 0}.qgrid strong{grid-column:2}.qgrid small{grid-column:1/-1;grid-row:auto}.quality{padding:5px 8px;font-size:12px;line-height:1.55;gap:4px}.quality button{padding:8px 2px;font-size:12px}.qa-modes{gap:6px}.qa-modes label{font-size:12px;padding:8px 5px}.qa-head{gap:6px}#fitNote,#qualityResult p{font-size:13px}#qualityApply,#qualityCancel{min-height:44px}}
+
+/* 建筑原貌逐图核对 */
+#reviewTotal{font-size:13px;padding:14px 0 2px;letter-spacing:.01em}
+#stationArt {font-weight:650;border-color:#809e8b}
+.archiveTools input#importModel{width:210px;border-bottom:1px solid var(--edge);padding:6px}
+.checkLine,.revTabs,.revCheck{display:flex;align-items:center;gap:8px}
+.checkLine{margin:0 14px;padding:8px 0;border-top:1px solid var(--edge);font-size:13px;flex-wrap:wrap}
+.checkLine strong{margin-right:auto;font-weight:600}
+.checkLine strong:before{content:"";border-radius:50%;width:.55em;height:.55em;background:#d6942c;display:inline-block;margin-right:7px}
+.checkLine[data-state=reject] strong:before{background:#d24932}
+.checkLine[data-state=pass] strong:before{background:#258767}
+.checkLine button{font-size:13px;padding:8px 5px}
+.checkLine button[data-review]{text-decoration:underline;text-underline-offset:4px}
+.revGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px}
+.revFig img{display:block;max-height:49vh;object-fit:contain;width:100%;border-radius:7px}
+.revFig small {display:block;text-align:center;margin-top:8px}
+.revTabs{gap:6px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.revTabs button{font-size:12px;padding:8px 10px}
+.revCheck,.revField{border:0;color:inherit;white-space:normal;padding:0;font-size:14px;margin:10px 0}
+.revCheck{cursor:pointer;align-items:flex-start}
+.revCheck input{flex:none;width:17px;height:17px;accent-color:#17684f;cursor:pointer;margin:2px 0 0}
+.revField {display:grid;gap:4px;font-size:13px}
+.revField input,.revField textarea{display:block;font:inherit;width:100%;padding:7px;background:var(--well,#fff);color:inherit;border:1px solid var(--field,#adc2b8);border-radius:5px;resize:vertical}
+.revField input:focus-visible,.revField textarea:focus-visible,.revCheck input:focus-visible{outline:2px solid #e27858}
+.revActions{margin:6px 0 12px}
+.revActions button{flex:auto}
+#flagImage{color:var(--signal,#a2351c)}
+#revError{font-size:13px}
+#revError:empty{display:none}
+@media(max-width:820px){.revGrid{grid-template-columns:1fr;gap:8px}.revFig img{max-height:34vh}.revTabs{margin-bottom:0}.revCheck{font-size:13px}.archiveTools input#importModel{width:100%}.archiveTools small{white-space:normal}.checkLine{margin-inline:10px;gap:4px}.checkLine button{font-size:12px}.checkLine strong{font-size:12px}.revForm{min-width:0}}

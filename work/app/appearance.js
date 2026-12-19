@@ -2,6 +2,13 @@
 (() => {
   'use strict';
   const root = document.documentElement;
+  // Only an operator can move assets between the four tools. No guest or LAN loading.
+  if (location.hostname === '127.0.0.1' && /^\/(22|23|24|25)\/(index\.html)?$/.test(location.pathname)
+      && !new URLSearchParams(location.search).has('join')) {
+    const bridge = document.createElement('script');
+    bridge.src='/flow.js';
+    document.head.appendChild(bridge);
+  }
   const key = 'moyi.t04.appearance';
   let mode = 'light';
   let button;

@@ -9,23 +9,23 @@
 </div></header>
 <main class="frame">
 <section class="intro"><div><div class="micro eyebrow"><span></span> WUHAN &nbsp;&nbsp;/&nbsp;&nbsp; JIANG’AN &nbsp;&nbsp; · &nbsp;&nbsp; NO. 22</div>
-<h1>把老建筑<span>印在手边。</span></h1><p>输入建筑名，每次新绘三幅原画，适配九款印稿。每组用 3 张额度。</p>
+<h1>把老建筑<span>印在手边。</span></h1><p>输入建筑名，生成三幅图案和九款印稿。在线生成每次使用 3 张额度。</p>
 </div>
 <div class="entry">
 <form id="form"><label for="theme">历史建筑</label><input id="theme" list="buildingList" aria-label="历史建筑" maxlength="60" required value="" autocomplete="off" placeholder="输入建筑名"><button id="create" class="orange">AI 生成三幅 <span>↗</span></button></form>
 <datalist id="buildingList"></datalist><div class="preset"><div id="themes"></div><button id="config">绘图设置</button></div>
 <details id="details"><summary>补充建筑特征 <small id="refHint">选填</small></summary><textarea id="features" aria-label="建筑特征" maxlength="300" placeholder="例如，三角街角朝向观者，两侧砖墙向远处延伸，沿街连续拱窗。"></textarea></details></div>
 </section>
-<div class="archiveTools"><button class="outline" id="archiveList">订单库</button><button class="primary" id="archiveSave" disabled>保存整组</button><span></span><input class="outline" id="importModel" placeholder="已有原画的模型或来源" aria-label="原画来源" maxlength="70"><button class="outline" id="importArt">导入三张 AI 原画</button><input type="file" id="artFiles" hidden multiple accept="image/png,image/jpeg,image/webp"></div>
+<div class="archiveTools"><button type="button" id="stationArt" class="outline" title="AI 辅助原创制图，结构示意，非测绘成果">大智门 · 建筑制图</button><small>原创示意 · 不耗额度</small><button class="outline" id="archiveList">订单库</button><button class="primary" id="archiveSave" disabled>保存整组</button><span></span><input class="outline" id="importModel" placeholder="已有原画的模型或来源" aria-label="原画来源" maxlength="70"><button class="outline" id="importArt">导入三张 AI 原画</button><input type="file" id="artFiles" hidden multiple accept="image/png,image/jpeg,image/webp"></div>
 <div id="emptyStudio"><h2>开始制作印稿</h2><p>填入建筑名称，生成或导入一组三张 AI 原画。明信片、帆布袋与冰箱贴将分别排版。</p><small>导入支持 JPG、PNG、WebP，每张不超过 14 MB。请确保有权使用这些图案。</small></div>
 <div id="notice"  role="status" hidden></div>
 <div class="bar"><div class="switch" id="products"></div><div class="paints"><span>构图</span><button data-c="0" title="按成品比例居中裁切，含出血">满版</button><button data-c="1" title="保留整幅原画与四周留白">全图留边</button></div><button id="factory" class="outline">印厂规格与订单</button></div>
 <div class="controlrow"><div><strong id="chosen"></strong><small id="origin"></small></div><div><button id="back" hidden>上一组</button></div></div>
 <div class="quality" id="quality" hidden><span id="qtext" role="status"></span><button type="button" id="qualityOpen">清晰度预检 ↗</button></div>
-<div id="pending" role="status" hidden>原稿暂停导出，生成新图或恢复上一组。<button id="undo">恢复原稿</button></div><div id="gallery"></div>
+<div id="pending" role="status" hidden>原稿暂停导出，生成新图或恢复上一组。<button id="undo">恢复原稿</button></div><div id="reviewTotal" aria-live="polite" hidden></div><div id="gallery"></div>
 <section class="spec"><div class="item"><small id="specName">正面成品</small><strong id="size"></strong></div><div class="item"><small>单边出血</small><select id="bleed" aria-label="单边出血"><option value="2">2 mm</option><option selected value="3">3 mm</option><option value="5">5 mm</option></select></div><div class="item"><small>含出血画布</small><strong id="dim"></strong></div><div class="item"><small>打样材质建议</small><span id="method"></span></div><button id="proof" class="outline"><span data-ico="cut"></span> 检查裁切线</button></section>
-<footer><span id="status"></span><span>AI 生成 · 印前请核对细节 &nbsp; / &nbsp; 产品外观为模拟效果</span></footer>
+<footer><span id="status"></span><span>印前请核对原貌、授权与 AI 标识 &nbsp; / &nbsp; 产品外观为模拟效果</span></footer>
 </main>
 <dialog id="popup"><section class="dhead"><h2 id="dTitle"></h2><button id="close" aria-label="关闭">×</button></section><div id="dBody"></div></dialog>
 <div id="toast" role="status"></div>
-<script src="../art-client.js"></script><script src="plates.js"></script><script src="output.js"></script><script src="job.js"></script><script src="app.js"></script><script src="files.js"></script></body></html>
+<script src="../art-client.js"></script><script src="station.js"></script><script src="review.js"></script><script src="plates.js"></script><script src="output.js"></script><script src="job.js"></script><script src="app.js"></script><script src="files.js"></script></body></html>

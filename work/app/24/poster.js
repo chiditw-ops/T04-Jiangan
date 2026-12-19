@@ -70,7 +70,7 @@ function poster(canvas, e, url='', scale=2, art=null) {
     text('相见',-49,44,46,900,glow,serif,99); c.restore();
   }
   rows(e.location,21).forEach((s,i)=>text(s,44,882+i*30,24,600,paper,sans,474));
-  text('免费参与     /     限 '+e.capacity+' 人     /     '+(url?'扫码报名':'请向活动组织者报名'),44,952,20,500,glow,sans,624);
+  text('免费参与     /     限 '+e.capacity+' 人     /     '+(url?'同一局域网扫码报名':'请向活动组织者报名'),44,952,20,500,glow,sans,624);
   rect(44,971,631,1,sky);
   text('JIANG’AN     COMMUNITY     ARTS',46,1005,15,500,paper,'Arial');
   if(art?.img){

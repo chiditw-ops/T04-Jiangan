@@ -31,6 +31,13 @@ function renderCatalog(){
  by('catalog').innerHTML=list?(q?'<div class="resultCount">'+T('本地匹配 '+hitCount+' 处 · 点击查看史料',hitCount+' local matches · Select a site')+'</div>':'')+list:'<p class="noMatch">'+T('本地没有文字匹配。点上方「AI 查资料」试试按含义查找。','No exact matches. Try AI search above to look for related records.')+'</p>';
 }
 const noEvidence=()=>T('暂无确切资料。当前档案无法确认这个问题，试试推荐问题或查阅史料索引。','No verified information is available for this question. Try a suggested question or check the source index.');
+// Each milestone points to an existing bilingual entry with its own source.
+const timelines={
+ 0:[[1,'动工与落成','Construction'],[5,'保护历程','Heritage status'],[4,'修缮后开业','Hotel opening']],
+ 1:[[0,'公寓落成','Apartment building'],[1,'会议召开','Conference'],[3,'纪念馆开放','Memorial opening']],
+ 6:[[4,'建站与启用','Station opening'],[5,'铁路全线通车','Full railway service'],[6,'现存站房落成','Present station building'],[1,'老站停用','Closure']],
+ 7:[[1,'始建','Construction began'],[3,'落成与图书馆迁入','Completion and library move'],[0,'今日用途','Present use']]
+};
 function renderAnswer(s){
  const waiting=!!pending, empty=answer.unknown;
  const crossSite=answer.items.some(f=>f.site!=null&&f.site!==current);
@@ -48,7 +55,13 @@ function renderAnswer(s){
   const reason=answer.manual?T('已选择本地检索','Local search selected'):T('AI 暂不可用 · 本地检索','AI unavailable · Local search');
   status='<div class="aiLine offline"><span>'+reason+'</span><button id="retryAI">'+T('重试 AI','Retry AI')+'</button></div>';
  }
- by('answer').innerHTML=status+'<h2>'+escapeText(answer.q||s.tag[en])+'</h2>'+text+'<div class="srcs">'+(references.length?'<b>'+T('出处','Sources')+'</b>'+references.map(refTitle).join(''):'')+'<button id="allFacts">'+T('本站全部记录 →','All site records →')+'</button></div>';
+ const timeline=!empty&&!waiting&&!crossSite&&timelines[current];
+ const dates=timeline?'<button id="compareDates">'+T('核对年代','Compare dates')+'</button>':'';
+ by('answer').innerHTML=status+'<h2>'+escapeText(answer.q||s.tag[en])+'</h2>'+text+'<div class="srcs">'+(references.length?'<b>'+T('出处','Sources')+'</b>'+references.map(refTitle).join(''):'')+dates+'<button id="allFacts">'+T('本站全部记录 →','All site records →')+'</button></div>';
+ if(timeline)on('compareDates',()=>showPanel(s.name[en]+T(' · 年代对照',' · Timeline'),timeline.map(([index,zh,eng])=>{
+  const fact=s.facts[index];
+  return '<p><b>'+T(zh,eng)+'</b><br>'+escapeText(fact.t[en])+'<small>'+refTitle(fact.r)+'</small></p>';
+ }).join('')));
  if(by('endSearch'))on('endSearch',()=>{const job=pending;job.controller.abort();finish(job,{...job.local,manual:true})});
  if(by('retryAI'))on('retryAI',()=>ask(answer.q,answer.origin,answer.lookup));
 }
@@ -69,7 +82,7 @@ function draw(){
  by('closeNav').setAttribute('aria-label',T('关闭目录','Close sites'));
  by('speed').title=T('播放速度','Playback speed');
  to('exportCard',T('下载双语讲解','Bilingual notes'));
- to('summaryCount',recordCount+T(' 条双语记录 · 18 份出处',' records · 18 sources'));
+ to('summaryCount',recordCount+T(' 条双语记录 · '+(refs.length-1)+' 份出处',' records · '+(refs.length-1)+' sources'));
  on('allFacts',()=>{cancelInput();cancelSearch();stopVoice();answer={q:'',items:s.facts,unknown:false};draw()});
  let prompts=questions.filter(([cn,eg,tag])=>{if(tag==='date who'&&![0,4,5].includes(current))return false;if(tag==='date'&&[6,7,9].includes(current))return false;if(tag==='use'&&[0,1,2,6,8,9].includes(current))return false;return s.facts.some(f=>tag.split(' ').every(k=>f.keys.includes(k)))});
  const relevant=siteQuestions[current]||[];
@@ -384,7 +397,7 @@ async function dictate(){
  }catch{cancelInput();tip(fallback)}
 }
 function showPanel(title,html){cancelInput();stopVoice();to('sTitle',title);by('sBody').innerHTML=html;by('shelf').showModal()}
-on('library',()=>showPanel(T('史料索引 · 18 份','Sources · 18'),'<p>'+T('武汉市政府、市文化和旅游局、市公安局等公开资料。馆藏地址和文保名单不能作为当前开放时间。英文为导览译文。','Public records from Wuhan municipal authorities. Translations are for visitors. Listings do not verify current opening hours.')+'</p><p><a href="建筑与史料索引.html" target="_blank" rel="noopener">'+T('打开 80 条双语记录与打印版 ↗','Open 80 bilingual records for printing ↗')+'</a></p>'+refs.slice(1).map((v,i)=>'<p>'+refTitle(i+1)+'<small>'+escapeText(v[2])+'</small></p>').join('')));
+on('library',()=>showPanel(T('史料索引 · '+(refs.length-1)+' 份','Sources · '+(refs.length-1)),'<p>'+T('武汉市政府、市文化和旅游局、市公安局等公开资料。馆藏地址和文保名单不能作为当前开放时间。英文为导览译文。','Public records from Wuhan municipal authorities. Translations are for visitors. Listings do not verify current opening hours.')+'</p><p><a href="建筑与史料索引.html" target="_blank" rel="noopener">'+T('打开 '+recordCount+' 条双语记录与打印版 ↗','Open '+recordCount+' bilingual records for printing ↗')+'</a></p>'+refs.slice(1).map((v,i)=>'<p>'+refTitle(i+1)+'<small>'+escapeText(v[2])+'</small></p>').join('')));
 on('dismiss',()=>by('shelf').close());
 on('sBody',e=>{const b=e.target.closest('[data-old]');if(b){cancelSearch();stopVoice();answer=historySnapshot[+b.dataset.old];current=answer.current;en=answer.en;by('shelf').close();draw();by('hero').scrollIntoView({block:'start'})}});
 on('catalog',e=>{const b=e.target.closest('[data-site]');if(b){const term=by('search').value.trim();pick(+b.dataset.site);if(term){const found=sites[current].facts.filter(f=>f.t.some(t=>t.toLowerCase().replace(/\s/g,'').includes(term.toLowerCase().replace(/\s/g,''))));if(found.length){answer={q:T('史料命中 · ','Matches · ')+term,items:found,unknown:false};draw()}}}});

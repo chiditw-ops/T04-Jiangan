@@ -23,7 +23,7 @@ $('#artFiles').onchange=async e=>{
  const model=$('#importModel').value.trim()||'原作者未提供模型';
  lock(true);
  try{
-  const group=await Promise.all(files.map(async f=>({url:await dataURL(f),model,style:f.name.replace(/\.[^.]+$/,''),building:t,features:note})));
+  const group=await Promise.all(files.map(async f=>({url:await dataURL(f),origin:'imported',model,style:f.name.replace(/\.[^.]+$/,''),building:t,features:note})));
   const items=await verify(group,true);
   putBatch({items,t,note,imported:true});
   notice('已导入三幅 AI 原画，可调整规格或保存整组印稿。','done');
@@ -36,7 +36,7 @@ $('#archiveSave').onclick=async()=>{
  try{
   const images=batch.items.map(({pixels,sha,...image})=>({...image,sha256:sha}));
   await fileDB({action:'save',record:{job:readJob(),images,note:batch.note,imported:!!batch.imported}});
-  notice('原画和九款规格已保存到订单库。','done');
+  notice('原画、来源、核对记录和九款规格已保存到订单库。','done');
  }catch(ex){notice('保存失败。'+ex.message,'error')}finally{lock(false)}
 };
 async function browse(){
@@ -57,12 +57,17 @@ $('#dBody').addEventListener('click',async e=>{
   if(!record)throw Error('该订单已删除。');
   const {job,images,note,imported}=record,err=jobError(job);
   if(err)throw Error(err);
-  const items=await verify(images,true);
+  const items=await verify(images.map(a=>({...a,origin:a.origin||(imported?'imported':'model')})),true);
+  items.forEach((a,i)=>{
+   a.review=reviewState(a,job.theme,images[i].review);
+   a.previous=images[i].previous||null;
+   if(a.origin==='station'&&/^[0-9a-f]{64}$/.test(images[i].vectorDigest||''))a.vectorDigest=images[i].vectorDigest;
+  });
   job.sizes.forEach(([w,h],i)=>Object.assign(goods[i],{w,h}));
   Object.assign(state,{b:job.bleed,target:job.target,adapt:job.adapt,v:job.layout});
   $('#bleed').value=state.b;
   putBatch({items,t:job.theme,note,imported});
-  $('#popup').close();notice('已恢复三张原画及九款规格。','done');
+  $('#popup').close();notice('已恢复三张原画及九款规格。未保存核对记录的旧稿按待核处理。','done');
  }catch(ex){$('#popup').close();notice(ex.message,'error')}
  finally{lock(false);$('#dBody').inert=false}
 });

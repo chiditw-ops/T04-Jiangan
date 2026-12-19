@@ -21,7 +21,7 @@ function panel(){
     else if(r.error)b=badge('自动识别未完成',r.error,'warn')+'<button id="retry" class="link">重试识别</button>';
     else b=badge('正在排队识别','本机按顺序处理图片，可先放大原图并登记来源。');
     el.innerHTML=b+
-      (a?'<details><summary>查看 OCR 原文</summary><pre>'+esc(a.text?.slice(0,5000)||'未提取到文字')+'</pre>'+hint(a.engine||'本机 OCR')+'</details>':'')+
+      (a?'<details><summary>查看 OCR 原文</summary><pre>'+esc(a.text?.slice(0,5000)||'未提取到文字')+'</pre>'+hint((a.engine||'本机 OCR')+(a.cached?' · 命中近期同图结果':a.retried?' · 已自动重试成功':''))+'</details>':'')+
       '<div class="sect"><h3>放大核对</h3><div class="choice">'+
       '<button data-corner="br">右下</button><button data-corner="bl">左下</button><button data-corner="tr">右上</button><button data-corner="tl">左上</button><button data-corner="fit">全图</button></div>'+
       hint('复核「AI / 人工智能」及「生成 / 合成」文字。本图短边的 5% 约为 '+Math.ceil(Math.min(r.w,r.h)*.05)+' px，放大只改变预览。')+
@@ -31,7 +31,7 @@ function panel(){
       '<button class="outline" id="nextTab">查看或补加标识 '+icon('next')+'</button></div>'+
       '<div class="sect">'+line('素材来源',r.saved?'已登记':'未登记')+
       '<button class="link" id="goSource">'+(r.saved?'查看来源记录':'登记素材来源')+icon('next')+'</button></div>';
-    if($('retry'))$('retry').onclick=()=>{r.state='waiting';r.error='';processOCR()};
+    if($('retry'))$('retry').onclick=()=>retryOCR([r]);
     el.querySelectorAll('[data-corner]').forEach(button=>button.onclick=()=>{
       const dest=button.dataset.corner;
       zoom(dest==='fit'?1:4);
@@ -138,7 +138,8 @@ $('csv').onclick=()=>exportCSV(records());
 function exportCSV(data,filename='墨鉴-来源台账.csv'){
   if(!data.length)return;
   const quote=x=>'"'+(/^[\s\x00-\x1f]*[=+@-]/.test(String(x))?"'":'')+String(x).replaceAll('"','""')+'"';
-  const rows=[Object.keys(data[0]),...data.map(Object.values)].map(row=>row.map(quote).join(',')).join('\r\n');
+  const fields=[...new Set(data.flatMap(row=>Object.keys(row)))];
+  const rows=[fields,...data.map(row=>fields.map(k=>Object.hasOwn(row,k)?row[k]??'':''))].map(row=>row.map(quote).join(',')).join('\r\n');
   download(new Blob(['\ufeff',rows],{type:'text/csv;charset=utf-8'}),filename);
 };
 window.onbeforeunload=e=>{if(items.some(r=>r.dirty)){e.preventDefault();e.returnValue=true}};

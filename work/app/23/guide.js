@@ -90,6 +90,16 @@ const refs=[
   "《中国日报》跨版聚焦！江岸被世界看见",
   "https://www.wuhan.gov.cn/sy/kwh/202607/t20260706_2817301.shtml",
   "黎黄陂路的长度、沿革、旧名及街头博物馆"
+ ],
+ [
+  "《武汉文史资料》2020 年第 8 期 · 大智门火车站",
+  "https://www.whzx.gov.cn/zxzl/wsl/whwszl/202301/P020240129741540350213.pdf#page=54",
+  "第 53–54 页，京汉铁路沿线车站、历代站房与四座塔堡"
+ ],
+ [
+  "《武汉文史资料》2023 年第 3 期 · 武汉图书馆",
+  "https://www.dxh.gov.cn/YXLKG_16692/wszl/202305/P020250508258021618616.pdf#page=6",
+  "第 6 页，金城银行大楼落成及武汉图书馆迁入"
  ]
 ];
 const sites=[];
@@ -192,5 +202,12 @@ addRecord(5,'protect',11,'2011 年 12 月 29 日，卜内门洋行汉口旧址�
 addRecord(6,'date groundbreaking',12,'据武汉市政府刊载的图文史料，大智门火车站于 1898 年始建，1903 年投入使用。','The account published by the city dates the start of construction at Dazhimen to 1898 and its entry into service to 1903.');
 addRecord(8,'meaning',15,'武汉市政府刊载的报道将殿顶九座佛塔解释为象征五佛四菩萨，并记载从地面最多能看到七座。报道未解释具体遮挡原理。','The city’s published account links the nine pagodas to five Buddhas and four bodhisattvas. At most seven can be seen from the ground. The specific sightline geometry is not documented.');
 addRecord(9,'director',16,'据纪念馆介绍，李涛担任办事处设在安仁里时的处长。1937 年 12 月迁至现址后，处长为钱之光。','The memorial identifies Li Tao as director when the office was in Anrenli. Qian Zhiguang held the post after the move in December 1937.');
+// Append, never renumber. Saved visits and voice clips address a fact by site and local index.
+addRecord(0,'pairOrigin occupants',2,'大巴公、小巴公也是两位俄国茶商兄弟的称呼。兄弟俩合建了相连的两座公寓，各占一座。大巴公靠兰陵路，小巴公靠黎黄陂路。','The two names refer to the Banov brothers, Russian tea merchants who built the adjoining apartments. Each had a block of his own. Da Bagong faces Lanling Road and Xiao Bagong faces Lihuangpi Road.');
+addRecord(3,'officeUse function',7,'原汉口四民街 61 号和 62 号曾是中共中央政治局常委会和中央秘书厅的办公地点。中共中央机关在 1927 年 4 月从上海迁到武汉。','At 61 and 62 Simin Street, the Standing Committee of the Political Bureau and the Central Secretariat had their offices. The CPC central offices moved from Shanghai to Wuhan in April 1927.');
+addRecord(6,'railLine terminus',19,'大智门站服务于京汉铁路，也就是连接北京与汉口的铁路。1906 年全线通车。车站启用和铁路全线通车是两件事。','Dazhimen Station served the Beijing to Hankou Railway, known as the Jinghan Railway. The entire line opened in 1906, a different milestone from the opening of the station.');
+addRecord(6,'stationHall facade',19,'《武汉文史资料》记载，大智门现存的站房在 1917 年改建落成。正面中央有一扇大半圆拱窗，两侧各有两座塔堡。楼上办公，楼下售票、候车。','According to the Wuhan historical journal, the present station building was completed in 1917. A large semicircular window occupies the centre, with two towers on either side. Offices were upstairs, with ticket sales and waiting rooms below.');
+addRecord(7,'completion library',20,'汉口金城银行大楼于 1931 年落成。武汉图书馆在 1952 年底迁入，次年元旦在这里向读者开放。','The Kin Cheng Bank Building in Hankou was completed in 1931. Wuhan Library moved in at the end of 1952 and opened to readers there on New Year’s Day in 1953.');
+addRecord(8,'styleMix motifs',15,'圆通宝殿的尖拱窗和玫瑰花窗有哥特式特征，柱头借鉴古希腊样式，门拱带有伊斯兰建筑风格，屋顶佛塔结合了中式廊亭与缅甸佛塔的形态。','Yuantong Hall combines Gothic-style pointed and rose windows, classical Greek column capitals and arches inspired by Islamic architecture. Its rooftop pagodas blend the forms of Chinese pavilions and Burmese temple towers.');
 const recordCount=sites.reduce((n,s)=>n+s.facts.length,0);
-const edition='2026-12-18';
+const edition='2026-12-19';

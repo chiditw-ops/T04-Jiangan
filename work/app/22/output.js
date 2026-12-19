@@ -37,18 +37,18 @@ canvas.width=canvas.height=1;return new Blob(data,{type:'application/pdf'})
 }
 
 function sourceRows(t,v,b){
- let rows=[['编号','主题','建筑','风格','产品','成品或印花区 mm','单边出血 mm','构图','建筑特征','补充描述','创作方向','原画 SHA-256','图形来源','来源标识','任务编号','变化参数（若有）','原画像素','有效 PPI','AI 显式标识','使用范围']];
- state.batch.items.forEach((a,i)=>goods.forEach((g,j)=>rows.push(['ABC'[i]+(j+1),t,a.building||t,a.style,g.name,g.w+'×'+g.h,b,v?'全图留边':'满版',a.features||a.building||t,state.batch.note||'无补充',a.art||a.style+' · 建筑主题文创图案',a.sha,a.model,state.batch.imported?'用户导入 AI 原画':'本次 AI 生成',a.id,a.seed||'模型未提供',a.width+'×'+a.height,metrics(i,j,v,b).ppi,'右下角 AI生成（路径字形）','商用前复核建筑、图案与模型使用许可，制作实样签样'])));
+ let rows=[['编号','主题','建筑','风格','产品','成品或印花区 mm','单边出血 mm','构图','建筑特征','补充描述','创作方向','原画 SHA-256','图形来源','来源标识','任务编号','变化参数（若有）','原画像素','有效 PPI','AI 显式标识','使用范围','原貌状态','核对依据','核对参考链接','核对项目','核对说明','核对时间','上版原图 SHA-256','图像识别码']];
+ state.batch.items.forEach((a,i)=>goods.forEach((g,j)=>rows.push(['ABC'[i]+(j+1),t,a.building||t,a.style,g.name,g.w+'×'+g.h,b,v?'全图留边':'满版',a.features||a.building||t,state.batch.note||'无补充',a.art||a.style+' · 建筑主题文创图案',a.sha,a.model,originNames[a.origin],a.origin==='model'?a.id:a.origin==='station'?a.id:'非模型任务',a.seed||(a.origin==='model'?'模型未提供':'不适用'),a.width+'×'+a.height,metrics(i,j,v,b).ppi,'右下角 AI生成（路径字形）','商用前复核建筑、图案和来源许可，制作实样签样',reviewNames[a.review.status],a.review.source,reviewProfiles[a.review.profile].link,reviewLabels(a.review).map((s,k)=>(a.review.checks[k]?'已核对 ':'未确认 ')+s).join(' / '),a.review.notes,a.review.when,a.previous?.sha||'',a.code])));
  return rows;
 }
 function csv(t,v,b){return '\uFEFF'+sourceRows(t,v,b).map(row=>row.map(cell=>{
  let s=String(cell??'');if(/^\s*[-+@=]/.test(s))s="'"+s;
  return '"'+s.replace(/"/g,'""')+'"';
 }).join(',')).join('\r\n')}
-function manual(t,v,b){return ['巷印 / LANE PRESS   ·   #22 老街文创图案设计助手','建筑  '+t+'    构图  '+(v?'全图留边':'满版')+'    '+(state.batch.imported?'用户导入 AI 原画':'本次 AI 生成'),'印厂目标 '+state.target+' PPI，'+(v?(state.adapt?'按原画像素自动适配整幅构图。':'留边放大，注意核实像素。'):'满版请核对裁切。')+'图案置入尺寸见制版预检。原画由图像模型生成，右下角以矢量路径标注“AI生成”。建筑特征采用艺术化表现，须与实际外观核对。','',...goods.map((g,j)=>g.name+'  正面 '+g.w+' × '+g.h+' mm   含出血 '+dimensions(j,b).join(' × ')+' mm   输出像素 '+pixels(j,b).join(' × ')+' px   '+g.desc),'','按含出血尺寸 100% 导入，居中按净尺寸裁切。关键标识内缩至少 4 mm，导出不含辅助线。','SVG 嵌入原画与路径标识。PDF 为 300 dpi RGB 栅格校样，含 TrimBox / BleedBox。重采样无法补充原画细节，请核对预检表中的实际有效 PPI，先出实样。','袋款尺寸指印花区域，360 × 400 mm 袋体建议居中转印，左右各留 '+num((360-goods[1].w)/2)+' mm，上下各留 '+num((400-goods[1].h)/2)+' mm。','明信片仅含正面，方形冰箱贴直角裁切。请按实际刀模、面料、白墨与印厂 ICC 色彩配置核对，PDF 仅供 RGB 校样。','订单 JSON 仅恢复尺寸、出血、精度与构图，不能复现 AI 原画，请保留整份压缩包。涉及商用须复核模型条款、建筑及图案使用权。'].join('\r\n')}
+function manual(t,v,b){return ['巷印 / LANE PRESS   ·   #22 老街文创图案设计助手','建筑  '+t+'    构图  '+(v?'全图留边':'满版')+'    '+originText(state.batch.items),'印厂目标 '+state.target+' PPI，'+(v?(state.adapt?'按原画像素自动适配整幅构图。':'留边放大，注意核实像素。'):'满版请核对裁切。')+'图案置入尺寸见制版预检。逐幅来源与人工复核见随附记录。程序绘图为 AI 辅助设计的原创结构示意，未调用图像模型，非实测复原。右下角以矢量路径标注“AI生成”。建筑特征采用艺术化表现，须与实际外观核对。','',...goods.map((g,j)=>g.name+'  正面 '+g.w+' × '+g.h+' mm   含出血 '+dimensions(j,b).join(' × ')+' mm   输出像素 '+pixels(j,b).join(' × ')+' px   '+g.desc),'','按含出血尺寸 100% 导入，居中按净尺寸裁切。关键标识内缩至少 4 mm，导出不含辅助线。','SVG 嵌入原画与路径标识。PDF 为 300 dpi RGB 栅格校样，含 TrimBox / BleedBox。重采样无法补充原画细节，请核对预检表中的实际有效 PPI，先出实样。','袋款尺寸指印花区域，360 × 400 mm 袋体建议居中转印，左右各留 '+num((360-goods[1].w)/2)+' mm，上下各留 '+num((400-goods[1].h)/2)+' mm。','明信片仅含正面，方形冰箱贴直角裁切。请按实际刀模、面料、白墨与印厂 ICC 色彩配置核对，PDF 仅供 RGB 校样。','订单 JSON 仅恢复尺寸、出血、精度与构图，不能复现原画或移植核验结论，请保留整份压缩包。涉及商用须复核模型条款、建筑及图案使用权。'].join('\r\n')}
 function safeName(t){return String(t).replace(/[\\/:*?"<>|\u0000-\u001f]/g,'-').replace(/[ .]+$/,'').slice(0,40)||'建筑'}
-function fileName(t,i,j,v,b){return ['巷印',safeName(t),'ABC'[i]+(j+1),safeName(state.batch.items[i].style).slice(0,12),goods[j].name,v?'全图留边':'满版',dimensions(j,b).join('x')+'mm',state.batch.items[i].code].join('_')}
-async function imagePNG(i,j){
+function fileName(t,i,j,v,b){return ['巷印',safeName(t),'ABC'[i]+(j+1),safeName(state.batch.items[i].style).slice(0,12),goods[j].name,v?'全图留边':'满版',dimensions(j,b).join('x')+'mm',state.batch.items[i].code,state.batch.items[i].review.status==='pass'?'已核对':'待核校样'].join('_')}
+async function imagePNG(i,j,blobOnly=false){
  const {t,v,b}=state,svg=plate(t,i,j,v,b,false,true);
  const src=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=UTF-8'}));
  const c=document.createElement('canvas'),im=new Image();
@@ -58,6 +58,7 @@ async function imagePNG(i,j){
   c.width=Math.round(w*scale);c.height=Math.round(h*scale);
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   const png=await new Promise((ok,fail)=>c.toBlob(x=>x?ok(x):fail(Error('保存 PNG 失败')),'image/png'));
+  if(blobOnly)return png;
   save(fileName(t,i,j,v,b)+'_净图.png',png,'image/png');
  }finally{URL.revokeObjectURL(src);c.width=c.height=1}
 }

@@ -60,15 +60,16 @@ function inQueue(r,f=$('filter').value){return f==='all'||(f==='todo'?!r.saved:f
 function move(d){const list=items.filter(r=>inQueue(r)),i=list.indexOf(selected);if(list.length)showIndex(list[i<0?0:(i+d+list.length)%list.length])}
 function rail(){
   $('prev').disabled=$('next').disabled=items.length<2;
-  const n=items.length,group=s=>items.filter(r=>status(r)===s).length,done=items.filter(r=>!['waiting','processing'].includes(r.state)).length;
+  const n=items.length,group=s=>items.filter(r=>status(r)===s).length,failures=items.filter(r=>r.error).length,done=items.filter(r=>!r.error&&!['waiting','processing'].includes(r.state)).length;
   $('count').textContent=n;$('total').textContent=done+' / '+n+(local?'　已处理':'　已读元数据');
+  $('retryAll').hidden=!failures;$('retryAll').textContent=failures+' 张未完成 · 重新识别';
   $('line').style.width=(n?done/n*100:0)+'%';
   $('tip').textContent='支持多选、拖放或粘贴图片';
   $('stats').innerHTML=['found','absent','review'].map(s=>'<span><i class="dot '+s+'"></i>'+tags[s]+'<strong>'+group(s)+'</strong></span>').join('')+'<span>已登记 <strong>'+items.filter(r=>r.saved).length+'</strong></span>';
   const f=$('filter').value;
   $('queue').innerHTML=items.map((r,i)=>{
     if(!inQueue(r,f))return '';
-    return '<button class="item '+(r===selected?'selected':'')+'" data-idx="'+i+'"><img alt="" src="'+r.url+'"><div><b>'+esc(r.file.name)+'</b><small><i class="dot '+status(r)+'"></i>'+tags[status(r)]+(r.manual?' · 人工':'')+'</small></div></button>';
+    return '<button class="item '+(r===selected?'selected':'')+'" data-idx="'+i+'"><img alt="" src="'+r.url+'"><div><b>'+esc(r.file.name)+'</b><small><i class="dot '+status(r)+'"></i>'+(r.error?'识别未完成':tags[status(r)])+(r.manual?' · 人工':'')+'</small></div></button>';
   }).join('')||'<p class="hint">此处暂无作品</p>';
   $('clear').disabled=!n;$('csv').disabled=$('json').disabled=!n;
   if(selected)$('pos').textContent=String(items.indexOf(selected)+1).padStart(2,'0')+' / '+String(n).padStart(2,'0');
@@ -149,6 +150,30 @@ async function ocrBlob(r){
   if(png.size<16*1024*1024)return png;
   return await new Promise((ok,fail)=>canvas.toBlob(b=>b?ok(b):fail(Error('无法转换图像')),'image/jpeg',.96));
 }
+function retryOCR(rows){
+  for(const r of rows)if(r.error){r.error='';r.state='waiting';r.ocr=null}
+  rail();if(!tab)panel();processOCR();
+}
+$('retryAll').onclick=()=>retryOCR(items);
+async function requestOCR(body,row){
+  for(let tries=0;tries<2;tries++){
+    if(!items.includes(row))throw Error('已取消');
+    let reply;
+    try{
+      reply=await fetch('/api/ocr',{method:'POST',body,redirect:'error',signal:AbortSignal.timeout(90000)});
+    }catch(e){
+      if(tries)throw Error('本机服务连接中断，请确认工作台仍在运行后重试。');
+    }
+    if(reply&&(![429,502,503,504].includes(reply.status)||tries)){
+      if(reply.status===403)throw Error('工作台会话已过期，请重新打开工作台。');
+      const result=await reply.json();
+      if(!result.ok||typeof result.detected!=='boolean')throw Error(result.error||'未取得识别结果');
+      if(tries)result.retried=true;
+      return result;
+    }
+    await new Promise(resolve=>setTimeout(resolve,600));
+  }
+}
 async function processOCR(){
   if(reading||!local)return;
   reading=true;
@@ -158,9 +183,7 @@ async function processOCR(){
       r.state='processing';rail();if(selected===r&&!tab)panel();
       try{
         const body=await ocrBlob(r);
-        const reply=await fetch('/api/ocr',{method:'POST',body,redirect:'error',signal:AbortSignal.timeout(75000)});
-        const result=await reply.json();
-        if(!result.ok||typeof result.detected!=='boolean')throw Error(result.error||'未取得识别结果');
+        const result=await requestOCR(body,r);
         r.ocr=result;r.state=result.review?'review':result.detected?'found':'absent';r.error='';
       }catch(e){r.error=e.message;r.state='review'}
       rail();if(selected===r&&!tab)panel();
