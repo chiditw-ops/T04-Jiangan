@@ -1,6 +1,6 @@
 # 江岸手记 · T04
 
-江岸手记供街区文创、讲解和活动运营人员使用。四个工具共用同一套主机服务和 SQLite 数据库。版本 3.1，面向 Windows 10 或 11 的 64 位电脑。主机建议至少 8 GB 内存，并为图稿、海报、导出文件和备份预留空间。
+江岸手记供街区文创、讲解和活动运营人员使用。四个工具共用同一套主机服务和 SQLite 数据库。版本 3.1.3，面向 Windows 10 或 11 的 64 位电脑。主机建议至少 8 GB 内存，并为图稿、海报、导出文件和备份预留空间。
 
 ## 启动和使用
 
@@ -22,7 +22,7 @@
 | 模块 | 操作和复验 | 数据边界 |
 | --- | --- | --- |
 | 22 巷印 | 填写建筑名称，使用 AI 生成三幅图，或导入同一主题的三张已有 AI 原图。调整产品、构图、出血和印厂规格。点「保存整组」，重启后在「订单库」打开，检查原画、尺寸和清晰度，再下载印稿。 | 主机保存原图和规格。订单库列出最近 500 组。单张导入不超过 14 MB。导出文件中的订单 JSON 只保存参数，完整图案由订单库或输出稿保留。 |
-| 23 街角有声 | 切换 English，输入 When was Bagong House built?，核对史料编号，点击播放回答。切换中文可继续追问或按关键词查阅。 | 主机数据库保留最近 25 条提问与史料编号，可在「提问记录」清空。局域网游客的问答记录只留在当前页面。英文音频由本机按已收录的史料片段拼接。 |
+| 23 街角有声 | 切换 English，输入 When was Bagong House built?，核对史料编号，点击播放回答。切换中文可继续追问或按关键词查阅。 | 主机数据库保留最近 25 条提问与史料编号，可在「提问记录」清空。局域网游客的问答记录只留在当前页面。英文讲解使用本机史料录音。年份差优先使用浏览器英语语音。语音输入前请先选对应语言。 |
 | 24 岸上手帖 | 新建活动，填好主题、时间、受众和地点，选用 AI 或基础策划，保存后生成报名入口。在「我的活动」重开，管理报名、签到、提醒和活动小结。 | 活动、AI 方案、主图、报名及签到状态存入主机。报名凭证由访客保管，预算单价覆盖值在本浏览器。回执页须保持打开才能接收页面提醒，也可导出日历。 |
 | 25 墨鉴 | 导入原图，检查显式与隐式标识，在「来源登记」填入类别、作者和凭证，保存后查看「来源台账」。重开并重新导入相同文件可匹配已有登记。 | 本机保存登记信息与原图 SHA-256，匹配到相同指纹时更新该条记录。原图文件不写入登记库。台账展示最近 500 条已存登记。可分别导出当前队列或登记库全部记录，支持 CSV 和 JSON。 |
 
@@ -34,7 +34,7 @@
 
 本次修订使用 OpenAI Codex 协助编写、排查和测试代码，修订史料索引并辅助设计本地建筑图案。应用运行时调用的模型与开发工具分别说明。下列名称对应项目内的服务配置，供应方实际开放范围、模型版本和余额以 [赛事服务平台](https://llm.markyin.com/saig/) 为准。
 
-- 文字检索和活动策划使用 [DeepSeek](https://www.deepseek.com/) 的服务标识 `deepseek-v4.1-flash` 或 [通义千问](https://qwenlm.github.io/) 的 `qwen3.8-flash`。服务端通过 [赛事文字接口](https://llm.markyin.com/v1/chat/completions) 发送 POST 请求。导览只允许模型选择本地史料编号，再核对原文。无可用模型时，页面会明确标出本地检索。活动可选本地基础方案。
+- 文字检索和活动策划使用 [DeepSeek](https://www.deepseek.com/) 的服务标识 `deepseek-v4.1-flash` 或 [通义千问](https://qwenlm.github.io/) 的 `qwen3.8-flash`。服务端通过 [赛事文字接口](https://llm.markyin.com/v1/chat/completions) 发送 POST 请求。导览根据提问语言与主题选择候选史料。模型结合上一轮的史料编号选择原句和比较年份，服务端核对出处和年份，页面按公历年份显示差值。切换地点可开始新话题。无可用模型时，页面会明确标出本地检索。活动可选本地基础方案。
 - 文创图案和活动主图通过 [赛事图片接口](https://llm.markyin.com/v1/images/generations) 发送 POST 请求。可配置 [Qwen Image](https://github.com/QwenLM/Qwen-Image) 系列标识 `qwen-image-3.0-pro`、`qwen-image-2.0-pro`、`qwen-image-2.0` 或 [通义万相](https://wan.video/) 系列标识 `wan2.7-image-pro`、`wan2.7-image`。新图请求会消耗额度，每次文创三幅，海报一幅。未连通时不会把存量图当作新图返回。随附图案的原始元数据只记载 [OpenAI Image](https://platform.openai.com/docs/guides/image-generation)，没有更细版本号。
 - 英语音频使用 Windows [System.Speech](https://learn.microsoft.com/en-us/dotnet/api/system.speech.synthesis.speechsynthesizer) 的 Microsoft Zira Desktop 生成。语音输入可使用浏览器 [Web Speech API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API)，可能访问浏览器厂商服务，局域网 HTTP 下麦克风可能受限。可选装 [Whisper](https://github.com/openai/whisper)、[faster-whisper](https://github.com/SYSTRAN/faster-whisper) 和 [CTranslate2](https://github.com/OpenNMT/CTranslate2)。将 `T04_ASR_PYTHON` 指向已安装依赖的 Python，将 `T04_ASR_MODEL` 指向本机权重目录。可选模型不随包提供。
 - 作品自查使用 [Windows.Media.Ocr](https://learn.microsoft.com/en-us/uwp/api/windows.media.ocr) 及项目本地文件解析逻辑。应用引用 [人工智能生成合成内容标识办法](https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm) 和 [GB 45438—2025](https://www.tc260.org.cn/zgwabwtzggfile/1742009439794081593/1742009439794081593.pdf)。

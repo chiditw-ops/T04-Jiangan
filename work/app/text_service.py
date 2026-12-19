@@ -85,7 +85,7 @@ class TextService:
                 if not took_tour:raise Unavailable('当前导览人数较多，请稍后重试。')
             meta={}
             def chat(system,user,**opts):
-                text,actual,counts=complete(key,model,system,user,timeout=60 if action=='plan' else 32,**opts)
+                text,actual,counts=complete(key,model,system,user,timeout=60 if action=='plan' else 44,**opts)
                 meta.update(model=actual,usage=counts)
                 return text
             if action=='test':

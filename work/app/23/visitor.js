@@ -38,26 +38,44 @@ const timelines={
  6:[[4,'建站与启用','Station opening'],[5,'铁路全线通车','Full railway service'],[6,'现存站房落成','Present station building'],[1,'老站停用','Closure']],
  7:[[1,'始建','Construction began'],[3,'落成与图书馆迁入','Completion and library move'],[0,'今日用途','Present use']]
 };
+function localYears(q,items,follow=false){
+ if(!/多少年|几年|多久|年差|早晚|相隔|相差|how many years|how long|years apart/i.test(q))return null;
+ if(!follow&&!/动工|开工|建造|始建|建设|施工|修缮|建成|build|construct|complete|restore/i.test(q))return null;
+ if(!items.some(f=>/动工|开工|始建|启动/.test(f.t[0]))||!items.some(f=>/落成|完工|建成|竣工/.test(f.t[0])))return null;
+ const dates=[...new Set(items.flatMap(f=>f.t[0].match(/(?:18|19|20)\d\d(?= 年)/g)||[]).map(Number))].sort((a,b)=>a-b);
+ return dates.length===2&&items.every(f=>!(/两说|争议/.test(f.t[0])))?dates:null;
+}
+function yearAnswer(a){
+ const y=a.years;
+ if(!Array.isArray(y)||y.length!==2||!y.every(n=>Number.isInteger(n)&&a.items.some(f=>f.t[en].includes(String(n))))||y[1]<=y[0])return '';
+ const n=y[1]-y[0];
+ return T('按年份计算，'+y[0]+' 年在前，'+y[1]+' 年在后，相隔 '+n+' 年。','By calendar year, '+y[0]+' came first, '+n+(n===1?' year':' years')+' before '+y[1]+'.');
+}
+function excerpt(a,f,i){
+ const part=a.parts?.[i];
+ if(a.partLang!==Number(en)||typeof part!=='string'||!part||!f.t[en].includes(part))return f.t[en];
+ return part;
+}
 function renderAnswer(s){
  const waiting=!!pending, empty=answer.unknown;
  const crossSite=answer.items.some(f=>f.site!=null&&f.site!==current);
- const text=empty?'<p>'+(waiting?T('正在核对中英文史料与出处…','Checking bilingual records and their sources…'):noEvidence())+'</p>':answer.items.map(f=>{
+ const text=empty?'<p>'+(waiting?T('正在核对中英文史料与出处…','Checking bilingual records and their sources…'):noEvidence())+'</p>':answer.items.map((f,i)=>{
   const siteName=crossSite?'<strong>'+escapeText(sites[f.site??current].name[en])+'</strong> ':'';
-  return '<p>'+siteName+escapeText(f.t[en])+' '+numLink(f.r)+'</p>';
+  return '<p>'+siteName+escapeText(excerpt(answer,f,i))+' '+numLink(f.r)+'</p>';
  }).join('');
  const references=Array.from(new Set(answer.items.map(f=>f.r)));
  let status='';
  if(waiting){
   status='<div class="aiLine busy"><span>'+T('AI 查询中'+(empty?'':' · 先看本地匹配'),'Searching with AI'+(empty?'':' · Local results below'))+'</span><button id="endSearch">'+T('用本地结果','Use local results')+'</button></div>';
  }else if(answer.provider==='ai'){
-  status='<div class="aiLine"><span>'+T('AI 史料检索','AI archive search')+'</span><small>'+escapeText(answer.model)+'</small></div>';
+  status='<div class="aiLine"><span>'+T('AI 史料问答','AI guide')+'</span><small>'+escapeText(answer.model)+'</small></div>';
  }else if(answer.provider==='local'){
   const reason=answer.manual?T('已选择本地检索','Local search selected'):T('AI 暂不可用 · 本地检索','AI unavailable · Local search');
   status='<div class="aiLine offline"><span>'+reason+'</span><button id="retryAI">'+T('重试 AI','Retry AI')+'</button></div>';
  }
  const timeline=!empty&&!waiting&&!crossSite&&timelines[current];
  const dates=timeline?'<button id="compareDates">'+T('核对年代','Compare dates')+'</button>':'';
- by('answer').innerHTML=status+'<h2>'+escapeText(answer.q||s.tag[en])+'</h2>'+text+'<div class="srcs">'+(references.length?'<b>'+T('出处','Sources')+'</b>'+references.map(refTitle).join(''):'')+dates+'<button id="allFacts">'+T('本站全部记录 →','All site records →')+'</button></div>';
+ by('answer').innerHTML=status+'<h2>'+escapeText(answer.q||s.tag[en])+'</h2>'+(yearAnswer(answer)?'<p><strong>'+escapeText(yearAnswer(answer))+'</strong></p>':'')+text+'<div class="srcs">'+(references.length?'<b>'+T('出处','Sources')+'</b>'+references.map(refTitle).join(''):'')+dates+'<button id="allFacts">'+T('本站全部记录 →','All site records →')+'</button></div>';
  if(timeline)on('compareDates',()=>showPanel(s.name[en]+T(' · 年代对照',' · Timeline'),timeline.map(([index,zh,eng])=>{
   const fact=s.facts[index];
   return '<p><b>'+T(zh,eng)+'</b><br>'+escapeText(fact.t[en])+'<small>'+refTitle(fact.r)+'</small></p>';
@@ -93,7 +111,7 @@ function draw(){
 }
 function cancelSearch(){
  if(!pending)return;
- clearTimeout(pending.timer);
+ clearTimeout(pending.timer);clearTimeout(pending.slow);
  pending.controller.abort();
  pending=null;
 }
@@ -111,11 +129,11 @@ function verifiedRecords(d){
   if(!Number.isInteger(site)||!Number.isInteger(index)||!f||f.r!==r)throw Error('Source mismatch');
   return {...f,site,index};
  });
- return {current:d.current,items,en:d.en,unknown:d.unknown,provider:'ai',model:typeof d.model==='string'?d.model.slice(0,70):''};
+ return {current:d.current,items,en:d.en,years:d.years,parts:d.parts,partLang:Number(d.en),unknown:d.unknown,provider:'ai',model:typeof d.model==='string'?d.model.slice(0,70):''};
 }
 function finish(job,result){
  if(job!==pending)return;
- clearTimeout(job.timer);pending=null;
+ clearTimeout(job.timer);clearTimeout(job.slow);pending=null;tip('');
  if(!job.langChanged&&typeof result.en==='boolean')en=Number(result.en);
  answer={...result,q:job.q,en,origin:job.origin,lookup:job.lookup};
  current=answer.current;
@@ -129,21 +147,32 @@ async function ask(q,origin=current,lookup=false){
  if(q.length>140){tip(T('问题较长，请缩短至 140 字以内。','Please shorten the question to 140 characters.'));return}
  if(pending?.q===q&&pending.origin===origin)return;
  cancelInput();cancelSearch();stopVoice();tip('');
+ const previous=answer;
+ const context=previous?.q&&!previous.unknown&&previous.current===origin&&!lookup?
+   previous.items.slice(0,4).map(f=>[f.site??origin,f.index??sites[f.site??origin].facts.indexOf(f)]).filter(x=>x[1]>=0):[];
  const local={...parseAsk(q,origin,en),provider:'local'};
+ local.years=localYears(q,local.items);
+ if(!lookup&&local.unknown&&context.length&&/^(?:那|那么|它们|这两|and |how many years|how far apart|how about )/i.test(q)&&/相隔|相差|隔了|差了|years apart|how many years between/i.test(q)){
+  const related=context.map(([site,index])=>({...sites[site].facts[index],site,index}));
+  const years=localYears(q,related,true);
+  if(years&&related.every(f=>f.site===origin))Object.assign(local,{items:related,years,unknown:false});
+ }
+ 
  if(lookup&&local.unknown){
   const key=q.toLowerCase().replace(/\s/g,'');
   const found=sites.flatMap((s,site)=>s.facts.map((f,index)=>({...f,site,index}))).filter(f=>f.t.some(t=>t.toLowerCase().replace(/\s/g,'').includes(key))).slice(0,6);
   if(found.length)Object.assign(local,{current:found[0].site,items:found,unknown:false});
  }
  const controller=new AbortController();
- const job={q,origin,lookup,local,controller,timer:setTimeout(()=>controller.abort(),38000)};
+ const job={q,origin,lookup,local,controller,timer:setTimeout(()=>controller.abort(),48000)};
+ job.slow=setTimeout(()=>{if(pending===job)tip(T('AI 仍在核对史料，可先查看本地结果。','Still checking sources. Local results are available below.'))},8000);
  pending=job;answer=local;current=local.current;en=Number(local.en);
  by('search').value='';by('question').value='';
  by('search').blur();by('question').blur();by('nav').classList.remove('shown');
  draw();
  by('hero').scrollIntoView({block:'start'});
  try{
-  const response=await fetch('/api/ai/guide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q,current:origin,en:!!en}),signal:controller.signal});
+  const response=await fetch('/api/ai/guide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q,current:origin,en:!!en,context}),signal:controller.signal});
   if(!response.ok)throw Error('Search unavailable');
   finish(job,verifiedRecords(await response.json()));
  }catch{finish(job,local)}
@@ -175,8 +204,9 @@ function narration(){
  for(const f of answer.items){
   const site=f.site??current,index=f.index??sites[site].facts.indexOf(f);
   if(site!==previous)parts.push(sites[site].name[en]+(en?'.':'。'));
-  parts.push(f.t[en]);records.push({site,index});previous=site;
+  parts.push(excerpt(answer,f,records.length));records.push({site,index});previous=site;
  }
+ if(yearAnswer(answer))parts.unshift(yearAnswer(answer));
  return {lang,records,text:answer.unknown?noEvidence():parts.join(en?' ':'')};
 }
 function playClip(source,token,fallback){
@@ -196,10 +226,11 @@ function playClip(source,token,fallback){
   preparing=false;speakerLabel();audioStatus('');
  }).catch(failed);
 }
-function browserVoice(payload,token){
+function browserVoice(payload,token,backup=false){
  if(token!==session)return;
  const fail=()=>{
   if(token!==session)return;
+  if(backup){backup=false;return loadVoice(payload,token)}
   stopVoice();
   audioStatus(T('播放失败，请再次点击朗读，或检查浏览器声音设置与语言包。','Audio unavailable. Tap Listen again or check your browser and language pack.'));
  };
@@ -252,6 +283,7 @@ function speak(){
  if(!en&&!answer.q&&answer.items.length<=3&&location.protocol!=='about:'){
   playClip('audio/'+code(current+1)+'.wav',token,()=>browserVoice(payload,token));
  }else if(!en)browserVoice(payload,token);
+ else if(yearAnswer(answer)&&window.speechSynthesis?.getVoices().some(v=>/^en/i.test(v.lang)))browserVoice(payload,token,true);
  else loadVoice(payload,token);
 }
 function micState(on){

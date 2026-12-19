@@ -1,7 +1,7 @@
 "use strict";
 // Subject-free questions may use ordinary question terms or the vocabulary of
 // the active site's sourced translation. Unknown proper names still fail closed.
-const guideQuestionWords = new Set(`a about above across address after an and apartment apartments approach architect architectural
+const guideQuestionWords = new Set(`a shape seen from above about across address after an and apartment apartments approach architect architectural
 architecture are area artefact artefacts artifact artifacts at award awarded awards back bank
 basement basements be before began begin beginning below belowground big blocks bombed bombing
 branch building buildings built by called can chairman charge chief chiefs chimney chimneys city
@@ -61,6 +61,7 @@ function parseAsk(q,current=0,lang=0){
  if(matches.find(m=>m.i!==current&&!best.a.includes(m.a)&&!['黎黄陂路','lihuangpi'].includes(m.a)
      &&!(current===1&&m.i===3&&m.a==='中共中央'&&!/机关|旧址/.test(z))))return unknown();
  if(!full||full.length>200)return unknown();
+ if(/breakfast|lunch|dinner|favoritefood|favouritefood|早餐|晚餐|午餐|早饭|午饭|晚饭|爱吃|吃什么|吃啥|爱好|血型|星座|私人生活/.test(z))return unknown();
 
  // Permit an elliptical follow-up only if the building is already selected and
  // the words describe its attributes, not the name of a different landmark.
@@ -103,6 +104,15 @@ function parseAsk(q,current=0,lang=0){
  if(!best&&/展馆|住宅|展厅|铁路|塔|宝殿/.test(z)&&!s.facts.some(f=>f.t[0].includes(z.match(/展馆|住宅|展厅|铁路|塔|宝殿/)[0]))&&!/展馆|展厅/.test(z))return unknown();
  if(current!==9&&/空袭|损毁|炸毁|被炸|轰炸|被毁|bombed|bombing|destroyed|destruction/.test(z))return unknown();
  if(/不再通车|停止营运|停止运行|最后一班|停止使用|停运|closedown|outofservice|nolonger/.test(z)&&current===6)return {...r,items:[s.facts[1]]};
+ const sourced=(...tags)=>({...r,items:s.facts.filter(f=>tags.some(k=>f.keys.includes(k)))});
+ if(current===0){
+  if(/动工|开工|建造|建成|施工|build|construct/.test(z)&&/多少年|几年|多久|相隔|howlong|howmanyyears/.test(z))return sourced('date');
+  if(/砖粉|色差|补墙|修墙|修砖|补砖|brickdust|brickpowder|brickrepair/.test(z))return sourced('restore');
+  if(/轮廓|平面形状|什么形状|俯瞰|shape|fromabove|birdseye/.test(z))return sourced('corner');
+ }
+ if(current===6&&/哪两.{0,4}(城|地)|哪两个市|两端|哪到哪|which.*cities|what.*cities|which.*connect/.test(z))return sourced('railLine');
+ if(current===7&&/开工|始建|动工|began|started/.test(z)&&/完工|落成|建成|竣工|completed|finished/.test(z))return sourced('date','completion');
+ if(current===8&&/底座|边长|殿基|每边|baseof|sidelength|eachside/.test(z))return sourced('size');
  const primary=(...tags)=>{
    const items=keys(...tags).slice(0,2);
    return items.length?{...r,items}:unknown();

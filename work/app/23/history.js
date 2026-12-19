@@ -10,8 +10,8 @@ async function historyDB(data){
 function archiveAnswer(ans){
  if(!hostGuide)return;
  const hits=ans.items.map(f=>{const i=f.site??ans.current;return [i,f.index??sites[i].facts.indexOf(f)]}).filter(v=>v[1]>=0);
- const {current,origin,q,en,provider,manual,model,lookup}=ans;
- syncChain=syncChain.then(()=>historyDB({action:'save',record:{current,origin,q,en,provider,manual,model,lookup,hits}})).catch(()=>tip(T('本次提问未保存，请重新登录工作台。','Question not saved. Reopen the workstation.')));
+ const {current,origin,q,en,provider,manual,model,parts,partLang,years,lookup}=ans;
+ syncChain=syncChain.then(()=>historyDB({action:'save',record:{current,origin,q,en,provider,manual,model,parts,partLang,years,lookup,hits}})).catch(()=>tip(T('本次提问未保存，请重新登录工作台。','Question not saved. Reopen the workstation.')));
 }
 async function refreshLogs(){
  if(!hostGuide)return;
